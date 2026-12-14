@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Antonia</title>
+<meta name="claude:search" content="Página romántica dedicada, como una carta digital que se abre desde un sobre. Tiene un contador en vivo del tiempo juntos, los meses cumplidos, una frase del día, tarjetas de razones que se dan vuelta, cartas de ábrelo cuando, vales de amor canjeables, una lista de planes juntos y una carta final. Estilo póster nocturno en tonos vino y rosa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#2b0813;--wine:#4a0f22;--rose:#ff7a93;--blush:#ffd6dd;--gold:#ffc46b;--ink:#fff1f3;--dark:#2b0813;--red:#c2304a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h2{font-size:clamp(32px,6vw,48px)}
+section{padding:72px 20px}
+.wrap{max-width:1040px;margin:0 auto}
+.lead{opacity:.85;max-width:60ch;margin:0 0 32px}
+.centro{text-align:center}.centro .lead{margin-inline:auto}
+button{font:inherit;cursor:pointer;border:0;min-height:44px;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{background:var(--rose);color:var(--dark);font-weight:800;padding:12px 30px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 10px 30px #ff7a9355;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.lluvia{position:fixed;top:-40px;pointer-events:none;color:var(--rose);z-index:9;animation:cae 3.2s linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(160deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#portada{min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#7a1a35 0%,var(--wine) 45%,var(--deep) 100%);position:relative;overflow:hidden}
+#portada h1{font-size:clamp(48px,12vw,96px)}
+#portada h1 i{color:var(--rose)}
+.sub{font-size:18px;opacity:.9;margin:0 0 28px}
+.sobre{width:min(78vw,340px);margin:0 auto 28px;display:block;filter:drop-shadow(0 20px 40px #0008)}
+.flap{transform-origin:50% 0;transition:transform .9s ease}
+.abierto .flap{transform:scaleY(-1)}
+.carta-sale{transition:transform .9s .3s ease}
+.abierto .carta-sale{transform:translateY(-70px)}
+.flota{position:absolute;color:var(--rose);opacity:.35;animation:sube 9s linear infinite}
+@keyframes sube{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(40deg)}}
+</style>
+<section id="portada">
+  <div id="flotantes" aria-hidden="true"></div>
+  <div>
+    <svg class="sobre" id="sobre" viewBox="0 0 340 240" role="img" aria-label="Sobre con un corazón">
+      <g class="carta-sale">
+        <rect x="40" y="40" width="260" height="170" rx="8" fill="#fff6f7"/>
+        <text x="170" y="100" text-anchor="middle" font-family="DM Serif Display, serif" font-size="26" fill="#4a0f22">Antonia</text>
+        <path d="M170 150c-14-12-28-20-28-34 0-9 7-15 15-15 6 0 10 3 13 8 3-5 7-8 13-8 8 0 15 6 15 15 0 14-14 22-28 34z" fill="#ff7a93"/>
+      </g>
+      <rect x="10" y="60" width="320" height="170" rx="12" fill="#ffd6dd"/>
+      <path d="M10 230 L170 130 L330 230Z" fill="#ffc2cc"/>
+      <path d="M10 60 L170 150 L330 60Z" fill="#ff9fb2" opacity=".6"/>
+      <path class="flap" d="M10 62 L170 160 L330 62 L330 60 Q330 48 318 48 L22 48 Q10 48 10 60Z" fill="#ff7a93"/>
+      <circle cx="170" cy="150" r="20" fill="#c2304a"/>
+      <path d="M170 160c-6-5-12-9-12-15 0-4 3-7 7-7 2 0 4 1 5 3 1-2 3-3 5-3 4 0 7 3 7 7 0 6-6 10-12 15z" fill="#ffd6dd"/>
+    </svg>
+    <h1>Para <i>Antonia</i></h1>
+    <p class="sub">La niña más linda del mundo tiene una carta esperándola.</p>
+    <button class="btn" id="abrir">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C6 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.5.9 4.5 2.3C13 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-4 7.5-10 12.5z" fill="currentColor"/></svg>
+      Abrir mi carta
+    </button>
+  </div>
+</section>
+
+<style>
+#contador{background:var(--wine)}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
+.cifra{background:#ffffff10;border:1px solid #ffffff1c;border-radius:18px;padding:20px 6px;text-align:center}
+.cifra b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:clamp(34px,8vw,60px);line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.cifra span{font-size:14px;opacity:.8}
+.mes{margin:28px auto 0;max-width:520px;background:var(--rose);color:var(--dark);border-radius:16px;padding:14px 18px;font-weight:700;text-align:center}
+</style>
+<section id="contador" class="centro">
+  <div class="wrap">
+    <h2>Desde el 18 de agosto de 2026</h2>
+    <p class="lead">Este es el tiempo que llevo siendo el hombre más afortunado. Y sigue contando mientras lees esto.</p>
+    <div class="cifras">
+      <div class="cifra"><b id="d">0</b><span>días</span></div>
+      <div class="cifra"><b id="h">0</b><span>horas</span></div>
+      <div class="cifra"><b id="m">0</b><span>minutos</span></div>
+      <div class="cifra"><b id="s">0</b><span>segundos</span></div>
+    </div>
+    <p class="mes" id="mes"></p>
+  </div>
+</section>
+
+<style>
+#frase{background:var(--rose);color:var(--dark)}
+.frase{font-family:"DM Serif Display",serif;font-size:clamp(28px,5.5vw,46px);line-height:1.15;max-width:22ch;margin:0 auto 28px;min-height:3.5em;display:grid;place-items:center}
+#frase .btn{background:var(--dark);color:var(--blush);box-shadow:none}
+.etq{font-weight:800;font-size:14px;letter-spacing:.02em;margin:0 0 14px}
+</style>
+<section id="frase" class="centro">
+  <div class="wrap">
+    <p class="etq">Tu frase de hoy</p>
+    <p class="frase" id="frase-texto"></p>
+    <button class="btn" id="otra">Dame otra</button>
+  </div>
+</section>
+
+<style>
+#historia{background:var(--deep)}
+.linea{list-style:none;margin:0;padding:0;position:relative}
+.linea::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--rose),var(--gold))}
+.linea li{position:relative;padding:0 0 34px 44px}
+.linea li::before{content:"";position:absolute;left:3px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--rose);border:3px solid var(--rose)}
+.linea li.prox::before{background:var(--deep);border-color:var(--gold)}
+.linea time{font-size:14px;color:var(--gold);font-weight:800}
+.linea h3{font-size:26px;margin:2px 0 4px}
+.linea p{margin:0;opacity:.85;max-width:60ch}
+</style>
+<section id="historia">
+  <div class="wrap">
+    <h2>Nuestra historia, mes a mes</h2>
+    <p class="lead">Cada 18 es un recordatorio de que elegirte fue lo mejor que me ha pasado.</p>
+    <ol class="linea" id="linea"></ol>
+  </div>
+</section>
+
+<style>
+#razones{background:var(--wine)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.tarjeta{perspective:900px;background:none;padding:0;height:190px;text-align:center}
+.giro{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.tarjeta.vuelta .giro{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.frente{background:var(--rose);color:var(--dark)}
+.frente b{font-family:"DM Serif Display",serif;font-weight:400;font-size:46px;line-height:1;display:block}
+.frente small{font-weight:800;font-size:14px}
+.atras{background:var(--blush);color:var(--dark);transform:rotateY(180deg);font-size:17px;font-weight:600;line-height:1.4}
+</style>
+<section id="razones">
+  <div class="wrap">
+    <h2>12 razones por las que te quiero</h2>
+    <p class="lead">Toca cada tarjeta para darla vuelta. Me faltaron razones, pero no me cabían todas.</p>
+    <div class="tarjetas" id="tarjetas"></div>
+  </div>
+</section>
+
+<style>
+#cuando{background:var(--deep)}
+.sobres{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.sobres details{background:var(--blush);color:var(--dark);border-radius:16px;overflow:hidden}
+.sobres summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;align-items:center;gap:14px;font-weight:800;min-height:64px}
+.sobres summary::-webkit-details-marker{display:none}
+.sobres summary svg{flex:none}
+.sobres details[open] summary{background:var(--rose)}
+.sobres details p{margin:0;padding:18px 20px 22px;line-height:1.55}
+</style>
+<section id="cuando">
+  <div class="wrap">
+    <h2>Ábrelo cuando…</h2>
+    <p class="lead">Cartitas para los días en que no esté a tu lado. Ábrelas solo cuando las necesites.</p>
+    <div class="sobres" id="sobres"></div>
+  </div>
+</section>
+
+<style>
+#vales{background:var(--gold);color:var(--dark)}
+.vales{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.vale{background:#fff8ec;border:2px dashed var(--dark);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.vale h3{font-size:22px;margin:0}
+.vale p{margin:0;font-size:15px;flex:1}
+.vale button{background:var(--dark);color:var(--gold);border-radius:999px;font-weight:800;padding:8px 16px;align-self:flex-start}
+.vale.usado{opacity:.55}
+.vale.usado button{background:transparent;color:var(--dark);border:2px solid var(--dark)}
+</style>
+<section id="vales">
+  <div class="wrap">
+    <h2>Vales de amor</h2>
+    <p class="lead">Canjéalos cuando quieras. No vencen nunca y yo cumplo cada uno.</p>
+    <div class="vales" id="lista-vales"></div>
+  </div>
+</section>
+
+<style>
+#planes{background:var(--wine)}
+.planes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.planes label{display:flex;gap:14px;align-items:center;background:#ffffff10;border-radius:14px;padding:14px 16px;cursor:pointer;min-height:56px}
+.planes input{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--rose);border-radius:50%;display:grid;place-items:center;cursor:pointer;margin:0}
+.planes input:checked{background:var(--rose)}
+.planes input:checked::after{content:"";width:8px;height:13px;border:solid var(--dark);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.planes input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.planes input:checked+span{text-decoration:line-through;opacity:.6}
+.avance{margin:0 0 22px;font-weight:700;color:var(--gold)}
+</style>
+<section id="planes">
+  <div class="wrap">
+    <h2>Cosas que quiero hacer contigo</h2>
+    <p class="lead">Nuestra lista de planes. Vamos marcando cada uno que cumplamos.</p>
+    <p class="avance" id="avance"></p>
+    <ul class="planes" id="lista-planes"></ul>
+  </div>
+</section>
+
+<style>
+#carta{background:var(--blush);color:var(--dark)}
+.papel{max-width:680px;margin:0 auto;background:#fff;border-radius:10px;padding:clamp(24px,6vw,48px);box-shadow:0 20px 50px #4a0f2230}
+.papel h2{color:var(--red)}
+.papel p{margin:0 0 1em}
+.firma{font-family:"DM Serif Display",serif;font-size:28px;color:var(--red);margin-top:1.4em}
+</style>
+<section id="carta">
+  <div class="papel">
+    <h2>Mi carta para ti</h2>
+    <div id="texto-carta"></div>
+    <p class="firma">Te quiero, Benjamín</p>
+  </div>
+</section>
+
+<style>
+#final{background:radial-gradient(120% 90% at 50% 100%,#7a1a35 0%,var(--wine) 45%,var(--deep) 100%);text-align:center;padding-block:96px}
+#final h2{font-size:clamp(36px,8vw,64px)}
+.opciones{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.opciones .btn:last-child{background:var(--gold)}
+#respuesta{font-family:"DM Serif Display",serif;font-size:clamp(26px,5vw,38px);color:var(--rose);margin:28px auto 0;min-height:1.3em;max-width:22ch}
+footer{background:var(--deep);text-align:center;padding:36px 20px;opacity:.75;font-size:15px}
+</style>
+<section id="final">
+  <div class="wrap">
+    <h2>Antonia, ¿quieres seguir siendo mi novia?</h2>
+    <div class="opciones">
+      <button class="btn" data-r="Sabía que dirías que sí. Te quiero muchísimo.">Sí</button>
+      <button class="btn" data-r="Esa era la respuesta correcta. Eres lo mejor de mi vida.">Obvio que sí</button>
+    </div>
+    <p id="respuesta" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>Hecha a mano por Benjamín, para Antonia. Desde el 18 de agosto de 2026 y para siempre.</footer>
+
+<script>
+{
+/* ===========================================================
+   EDITA AQUÍ: todo lo personal de la página está en esta parte
+   =========================================================== */
+
+const INICIO = { anio: 2026, mes: 8, dia: 18 };
+
+const FRASES = [
+  "Eres mi casualidad favorita.",
+  "Contigo hasta los días grises tienen color.",
+  "Si tuviera que elegir de nuevo, te elegiría a ti, mil veces.",
+  "Tu sonrisa es mi lugar favorito del mundo.",
+  "No sé qué hice para merecerte, pero no pienso soltarte.",
+  "Eres la persona con la que quiero compartir todo, hasta el último pan.",
+  "Me gustas más que ayer y menos que mañana.",
+  "Cuando me abrazas, el mundo se queda en silencio.",
+  "Eres mi pensamiento favorito antes de dormir.",
+  "Tienes la manía de hacerme feliz sin darte cuenta.",
+  "A tu lado, todo se siente como estar en casa.",
+  "Eres lo más bonito que me ha pasado este año.",
+  "Si me preguntan por mi persona favorita, tengo la respuesta lista: tú.",
+  "Te quiero en mis días buenos, y todavía más en los malos.",
+  "Contigo aprendí que la felicidad tiene nombre: Antonia."
+];
+
+const MESES = [
+  { titulo: "El día que empezamos", texto: "El día en que mi vida cambió de color. Desde ahí, todos los caminos llevan a ti." },
+  { titulo: "Nuestro primer mes", texto: "Un mes de risas, mensajes hasta tarde y la certeza de que esto era especial." },
+  { titulo: "Dos meses", texto: "Ya no eras solo alguien que me gustaba. Eras mi persona favorita." },
+  { titulo: "Tres meses", texto: "Tres meses aprendiendo de ti, de tus gestos y de tu forma de querer." },
+  { titulo: "Cuatro meses", texto: "Cuatro meses y todavía me pongo nervioso cuando te veo llegar." },
+  { titulo: "Cinco meses", texto: "Cinco meses y ninguna duda: quiero todos los meses que vienen contigo." },
+  { titulo: "Seis meses", texto: "Medio año juntos. La mejor mitad de cualquier año." },
+  { titulo: "Siete meses", texto: "Cada mes te quiero un poquito más, y ya no sé dónde guardar tanto." },
+  { titulo: "Ocho meses", texto: "Ocho meses, y sigues siendo mi lugar seguro." },
+  { titulo: "Nueve meses", texto: "Nueve meses de nosotros. Gracias por quedarte." },
+  { titulo: "Diez meses", texto: "Diez meses, y ya no imagino mis días sin ti." },
+  { titulo: "Once meses", texto: "A un paso de nuestro primer año. Qué rápido pasa el tiempo cuando eres feliz." },
+  { titulo: "Nuestro primer año", texto: "Un año entero a tu lado. Por muchos, muchos más." }
+];
+
+const RAZONES = [
+  "Por cómo te ríes, aunque el chiste sea malo.",
+  "Porque contigo puedo ser yo mismo, sin miedo.",
+  "Por cómo me cuidas sin que te lo pida.",
+  "Porque haces que los días normales sean especiales.",
+  "Por tus ojos cuando me miras.",
+  "Porque me escuchas incluso cuando hablo puras tonteras.",
+  "Por lo fuerte que eres, aunque a veces no lo veas.",
+  "Porque tus abrazos arreglan cualquier día malo.",
+  "Por tu forma de ver la vida.",
+  "Porque me haces querer ser mejor persona.",
+  "Por las conversaciones que no quiero que se terminen.",
+  "Porque eres tú. Y con eso basta."
+];
+
+const SOBRES = [
+  { cuando: "estés triste", texto: "Mi amor, está bien no estar bien. Respira, toma agüita y recuerda que no estás sola: yo estoy contigo, aunque sea a la distancia. Escríbeme, que quiero acompañarte. Esto también va a pasar, y yo voy a estar ahí cuando pase." },
+  { cuando: "me extrañes", texto: "Yo también te estoy extrañando, te lo aseguro. Cierra los ojos y piensa en nuestro último abrazo; pronto viene el siguiente. Mientras tanto, mándame un mensaje, que nada me alegra más el día que saber de ti." },
+  { cuando: "no puedas dormir", texto: "Deja el celular un ratito, ponte cómoda y piensa en algo bonito, como nosotros riéndonos de cualquier tontera. Mañana va a ser un buen día. Que sueñes conmigo. Buenas noches, preciosa." },
+  { cuando: "estés estresada", texto: "Eres capaz de mucho más de lo que crees. Haz una cosa a la vez, sin apuro. Y cuando termines, te debo un abrazo largo y algo rico para comer. Estoy orgulloso de ti, siempre." },
+  { cuando: "necesites reírte", texto: "Recuerda que tu novio es tan tierno como torpe, y que te quiere tanto que hizo una página web entera solo para ti. Si eso no te saca una sonrisa, el próximo vale de amor va por mi cuenta." },
+  { cuando: "dudes de lo que siento", texto: "Te quiero. No por un rato, no a medias. Te quiero en serio, con todo lo que soy. Si alguna vez lo olvidas, vuelve a esta página: aquí siempre va a estar escrito." }
+];
+
+const VALES = [
+  { titulo: "Un abrazo eterno", texto: "Válido por un abrazo de esos que no se terminan." },
+  { titulo: "Tú eliges la película", texto: "Sin reclamos, aunque sea la tercera vez que la vemos." },
+  { titulo: "Una cita sorpresa", texto: "Yo planifico todo, tú solo te arreglas." },
+  { titulo: "Antojo cumplido", texto: "Te llevo lo que se te antoje: completo, helado, sushi o lo que digas." },
+  { titulo: "Masaje de espalda", texto: "Diez minutos de masaje, sin apuro." },
+  { titulo: "Perdón automático", texto: "Ganas la discusión, aunque no tengas la razón." },
+  { titulo: "Un día entero juntos", texto: "Un día completo solo para nosotros dos." },
+  { titulo: "Paseo al atardecer", texto: "Salimos a caminar y a ver el atardecer, de la mano." }
+];
+
+const PLANES = [
+  "Ver el atardecer desde el Cerro San Cristóbal",
+  "Hacer un picnic en un parque",
+  "Cocinar juntos algo rico (y que nos quede bien)",
+  "Tomarnos una foto en una cabina de fotos",
+  "Ir a la playa un día completo",
+  "Celebrar nuestro primer año juntos",
+  "Maratón de películas con frazada y cabritas",
+  "Ir a un concierto juntos",
+  "Hacer un viaje los dos solos",
+  "Ver las estrellas lejos de la ciudad",
+  "Ir a comer a un lugar nuevo cada mes",
+  "Bailar juntos, aunque no sepamos"
+];
+
+const CARTA = [
+  "Mi amor:",
+  "Quise hacerte algo distinto, algo que pudieras abrir cuando quisieras y que te recordara lo importante que eres para mí.",
+  "Desde el 18 de agosto mi vida cambió para mejor. Llegaste sin avisar y, de a poco, te convertiste en la persona en la que pienso al despertar y antes de dormir. Gracias por cada risa, cada conversación, cada abrazo y por tener tanta paciencia conmigo.",
+  "Me encanta quién soy cuando estoy contigo. Me haces sentir tranquilo, querido y con ganas de construir cosas bonitas. No sé qué nos espera, pero sí sé que quiero vivirlo a tu lado.",
+  "Esta página es solo un pedacito de todo lo que siento por ti. Lo demás te lo voy a ir demostrando día a día.",
+  "Gracias por elegirme. Yo te elijo a ti, hoy y todos los días."
+];
+
+/* ===========================================================
+   De aquí para abajo no hace falta tocar nada
+   =========================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PATH = "M12 21C6 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.5.9 4.5 2.3C13 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-4 7.5-10 12.5z";
+const heart = (w, c = "currentColor") => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH}" fill="${c}"/></svg>`;
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const llover = () => {
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement("div");
+    el.className = "lluvia";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDelay = Math.random() * 1.2 + "s";
+    el.innerHTML = heart(14 + Math.random() * 22);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4600);
+  }
+};
+
+// Portada
+$("flotantes").innerHTML = Array.from({ length: 12 }, (_, i) =>
+  `<svg class="flota" style="left:${(i * 8.3 + 3) % 100}%;width:${14 + (i % 4) * 8}px;animation-delay:${-i * 0.8}s;animation-duration:${8 + (i % 5)}s" viewBox="0 0 24 24"><path d="${PATH}" fill="currentColor"/></svg>`).join("");
+$("abrir").addEventListener("click", () => {
+  $("sobre").classList.add("abierto");
+  llover();
+  setTimeout(() => $("contador").scrollIntoView({ behavior: "smooth" }), 1100);
+});
+
+// Contador
+const inicio = new Date(INICIO.anio, INICIO.mes - 1, INICIO.dia);
+const tick = () => {
+  const ms = Math.max(0, Date.now() - inicio.getTime());
+  $("d").textContent = Math.floor(ms / 864e5).toLocaleString("es-CL");
+  $("h").textContent = Math.floor(ms / 36e5 % 24);
+  $("m").textContent = Math.floor(ms / 6e4 % 60);
+  $("s").textContent = Math.floor(ms / 1e3 % 60);
+};
+tick();
+const reloj = setInterval(tick, 1000);
+
+const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+const mesesEntre = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+const nombreMeses = n => n % 12 === 0 ? `${n / 12} ${n === 12 ? "año" : "años"}` : `${n} ${n === 1 ? "mes" : "meses"}`;
+{
+  let prox = new Date(hoy.getFullYear(), hoy.getMonth(), INICIO.dia);
+  if (prox < hoy) prox = new Date(hoy.getFullYear(), hoy.getMonth() + 1, INICIO.dia);
+  const falta = Math.round((prox - hoy) / 864e5);
+  const n = mesesEntre(inicio, prox);
+  $("mes").textContent = falta === 0 ? `Hoy cumplimos ${nombreMeses(n)} juntos. Feliz mesiversario, mi amor.` : `Faltan ${falta} ${falta === 1 ? "día" : "días"} para cumplir ${nombreMeses(n)} juntos.`;
+}
+
+// Frase del día
+const diaDelAnio = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
+let fi = diaDelAnio % FRASES.length;
+$("frase-texto").textContent = FRASES[fi];
+$("otra").addEventListener("click", () => {
+  let n; do { n = Math.floor(Math.random() * FRASES.length); } while (n === fi && FRASES.length > 1);
+  fi = n; $("frase-texto").textContent = FRASES[fi];
+});
+
+// Línea de tiempo mes a mes
+{
+  const fmt = d => d.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  const items = [];
+  for (let n = 0; n < 120; n++) {
+    const f = new Date(INICIO.anio, INICIO.mes - 1 + n, INICIO.dia);
+    const info = MESES[n] || { titulo: nombreMeses(n), texto: "Otro mes a tu lado. Y van a venir muchos más." };
+    if (f > hoy) { items.push(`<li class="prox"><time>${fmt(f)} · se viene</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`); break; }
+    items.push(`<li><time>${fmt(f)}</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`);
+  }
+  $("linea").innerHTML = items.join("");
+}
+
+// Razones
+$("tarjetas").innerHTML = RAZONES.map((r, i) => `
+  <button class="tarjeta" aria-label="Razón ${i + 1}"><div class="giro">
+    <div class="cara frente"><div><b>${i + 1}</b><small>toca para ver</small></div></div>
+    <div class="cara atras">${esc(r)}</div>
+  </div></button>`).join("");
+$("tarjetas").addEventListener("click", e => { const t = e.target.closest(".tarjeta"); if (t) t.classList.toggle("vuelta"); });
+
+// Ábrelo cuando
+$("sobres").innerHTML = SOBRES.map(s => `
+  <details><summary>${heart(22, "#c2304a")}Ábrelo cuando ${esc(s.cuando)}</summary><p>${esc(s.texto)}</p></details>`).join("");
+
+// Vales
+let usados = leer("antonia-vales");
+const pintarVales = () => {
+  $("lista-vales").innerHTML = VALES.map((v, i) => {
+    const u = usados.includes(i);
+    return `<div class="vale${u ? " usado" : ""}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p><button data-i="${i}">${u ? "Canjeado" : "Canjear"}</button></div>`;
+  }).join("");
+};
+pintarVales();
+$("lista-vales").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = +b.dataset.i;
+  if (usados.includes(i)) usados = usados.filter(x => x !== i);
+  else { usados.push(i); llover(); }
+  guardar("antonia-vales", usados); pintarVales();
+});
+
+// Planes
+let hechos = leer("antonia-planes");
+const avance = () => { $("avance").textContent = `${hechos.length} de ${PLANES.length} cumplidos`; };
+$("lista-planes").innerHTML = PLANES.map((p, i) => `
+  <li><label><input type="checkbox" data-i="${i}"${hechos.includes(i) ? " checked" : ""}><span>${esc(p)}</span></label></li>`).join("");
+avance();
+$("lista-planes").addEventListener("change", e => {
+  const i = +e.target.dataset.i;
+  hechos = e.target.checked ? [...hechos, i] : hechos.filter(x => x !== i);
+  guardar("antonia-planes", hechos); avance();
+});
+
+// Carta
+$("texto-carta").innerHTML = CARTA.map(p => `<p>${esc(p)}</p>`).join("");
+
+// Pregunta final
+document.querySelectorAll(".opciones .btn").forEach(b => b.addEventListener("click", () => {
+  $("respuesta").textContent = b.dataset.r;
+  llover();
+}));
+}
+</script>
+</body>
+</html>
