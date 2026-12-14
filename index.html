@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Para Antonia</title>
-<meta name="claude:search" content="Página romántica dedicada, como una carta digital que se abre desde un sobre. Tiene un contador en vivo del tiempo juntos, los meses cumplidos, una frase del día, tarjetas de razones que se dan vuelta, cartas de ábrelo cuando, vales de amor canjeables, una lista de planes juntos y una carta final. Estilo póster nocturno en tonos vino y rosa.">
+<meta name="claude:search" content="Página romántica dedicada, como una carta digital que se abre desde un sobre y luego se recorre en orden, sección por sección, con botones de siguiente y atrás: un contador en vivo del tiempo juntos, los meses cumplidos, una frase del día, tarjetas de razones que se dan vuelta, cartas de ábrelo cuando, vales de amor canjeables, una lista de planes juntos y una carta final. Estilo póster nocturno en tonos vino y rosa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -24,13 +24,24 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline
 .btn:hover{transform:translateY(-2px)}
 .lluvia{position:fixed;top:-40px;pointer-events:none;color:var(--rose);z-index:9;animation:cae 3.2s linear forwards}
 @keyframes cae{to{transform:translateY(110vh) rotate(160deg);opacity:.2}}
+body>section{display:none;min-height:100svh}
+body>section.activa{display:block;animation:entra .5s ease}
+@keyframes entra{from{opacity:0;transform:translateY(16px)}}
+.barra{max-width:1040px;margin:0 auto 28px;display:flex;justify-content:space-between;gap:12px}
+.barra button,.sig button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;background:#ffffff1a;color:inherit;text-decoration:none;font-weight:800;font-size:15px}
+.sig{max-width:1040px;margin:40px auto 0;display:flex;justify-content:flex-end}
+.sig button{background:var(--rose);color:var(--dark)}
+.paso{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:13px;font-weight:800;opacity:.85}
+.puntos{display:flex;gap:5px}.puntos i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.25}.puntos i.on{opacity:1}
+#vales .barra button,#frase .barra button,#carta .barra button{background:#2b081318}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <style>
-#portada{min-height:100svh;display:grid;place-items:center;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#7a1a35 0%,var(--wine) 45%,var(--deep) 100%);position:relative;overflow:hidden}
+#portada.activa{display:grid}
+#portada{min-height:100svh;place-items:center;text-align:center;background:radial-gradient(120% 80% at 50% 0%,#7a1a35 0%,var(--wine) 45%,var(--deep) 100%);position:relative;overflow:hidden}
 #portada h1{font-size:clamp(48px,12vw,96px)}
 #portada h1 i{color:var(--rose)}
 .sub{font-size:18px;opacity:.9;margin:0 0 28px}
@@ -232,7 +243,6 @@ footer{background:var(--deep);text-align:center;padding:36px 20px;opacity:.75;fo
   </div>
 </section>
 
-<footer>Hecha a mano por Benjamín, para Antonia. Desde el 18 de agosto de 2026 y para siempre.</footer>
 
 <script>
 {
@@ -363,8 +373,41 @@ $("flotantes").innerHTML = Array.from({ length: 12 }, (_, i) =>
 $("abrir").addEventListener("click", () => {
   $("sobre").classList.add("abierto");
   llover();
-  setTimeout(() => $("contador").scrollIntoView({ behavior: "smooth" }), 1100);
+  setTimeout(() => mostrar("contador"), 1100);
 });
+
+// Recorrido en orden: solo avanzar con "Siguiente" o volver con "Atrás"
+const ORDEN = [
+  { id: "contador", titulo: "Nuestro tiempo" },
+  { id: "frase", titulo: "Frase del día" },
+  { id: "historia", titulo: "Nuestra historia" },
+  { id: "razones", titulo: "Por qué te quiero" },
+  { id: "cuando", titulo: "Ábrelo cuando…" },
+  { id: "vales", titulo: "Vales de amor" },
+  { id: "planes", titulo: "Nuestros planes" },
+  { id: "carta", titulo: "Mi carta" },
+  { id: "final", titulo: "Una pregunta" }
+];
+ORDEN.forEach((s, i) => {
+  const sec = $(s.id);
+  const puntos = ORDEN.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("");
+  sec.insertAdjacentHTML("afterbegin", `<div class="barra"><button data-ir="${i - 1}">&larr; Atrás</button><span class="paso">${i + 1} de ${ORDEN.length}<span class="puntos">${puntos}</span></span></div>`);
+  const prox = ORDEN[i + 1];
+  sec.insertAdjacentHTML("beforeend", prox
+    ? `<div class="sig"><button data-ir="${i + 1}">Siguiente: ${esc(prox.titulo)} &rarr;</button></div>`
+    : `<div class="sig" style="justify-content:center"><button data-ir="-1">Volver a empezar</button></div>`);
+});
+const mostrar = id => {
+  document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
+  window.scrollTo(0, 0);
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]"); if (!b) return;
+  const n = +b.dataset.ir;
+  if (n < 0) { $("sobre").classList.remove("abierto"); mostrar("portada"); }
+  else mostrar(ORDEN[n].id);
+});
+mostrar("portada");
 
 // Contador
 const inicio = new Date(INICIO.anio, INICIO.mes - 1, INICIO.dia);
