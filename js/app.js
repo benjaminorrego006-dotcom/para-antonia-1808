@@ -122,7 +122,7 @@ document.addEventListener("visibilitychange", () => {
   document.querySelectorAll(".flota, .lluvia").forEach(el => { el.style.animationPlayState = estado; });
 });
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const leer = k => { try { const v =JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 const llover = () => {
   if (sinMovimiento) return;
   for (let i = 0; i < 12; i++) {
@@ -133,6 +133,29 @@ const llover = () => {
     el.innerHTML = brillo(i, 14 + Math.random() * 18);
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 4600);
+  }
+};
+
+// Lluvia de estrellas (máx 30 nodos, solo transform/opacity vía WAAPI, se limpia sola)
+let vivos = 0;
+const celebrar = () => {
+  if (sinMovimiento) return;
+  const n = 30 - vivos;
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("div");
+    el.className = "estrella";
+    el.setAttribute("aria-hidden", "true");
+    el.style.cssText = "left:" + Math.random() * 100 + "vw;top:-30px";
+    el.innerHTML = brillo(i, 12 + Math.random() * 20);
+    document.body.appendChild(el);
+    vivos++;
+    const dx = (Math.random() - 0.5) * 160, dy = innerHeight + 60, giro = (Math.random() - 0.5) * 720;
+    const anim = el.animate([
+      { transform: "translate(0,0) rotate(0deg) scale(.4)", opacity: 0 },
+      { transform: `translate(${dx * 0.2}px,${dy * 0.15}px) rotate(${giro * 0.2}deg) scale(1.2)`, opacity: 1, offset: 0.15 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${giro}deg) scale(.8)`, opacity: 0 }
+    ], { duration: 2400 + Math.random() * 1800, delay: Math.random() * 900, easing: "ease-in", fill: "backwards" });
+    anim.onfinish = anim.oncancel = () => { el.remove(); vivos--; };
   }
 };
 
@@ -166,15 +189,45 @@ ORDEN.forEach((s, i) => {
     ? `<div class="sig"><button data-ir="${i + 1}">Siguiente: ${esc(prox.titulo)} &rarr;</button></div>`
     : `<div class="sig" style="justify-content:center"><button data-ir="-1">Volver a empezar</button></div>`);
 });
-const mostrar = id => {
+let enTransicion = false;
+const cambiar = id => {
   document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
+  if (id === "carta") respaldoCarta();
   window.scrollTo(0, 0);
+  const h = document.querySelector("#" + id + " h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+};
+const mostrar = id => {
+  let hecho = false, respaldo;
+  const ir = () => { if (!hecho) { hecho = true; clearTimeout(respaldo); cambiar(id); } };
+  if (!sinMovimiento && document.startViewTransition) {
+    enTransicion = true;
+    const libre = () => { enTransicion = false; };
+    try {
+      const t = document.startViewTransition(ir);
+      [t.ready, t.updateCallbackDone].forEach(p => p && p.catch(() => {}));
+      if (t.finished) t.finished.catch(() => {}).then(libre); else libre();
+    } catch (e) { ir(); libre(); }
+    respaldo = setTimeout(() => { ir(); libre(); }, 600);
+  } else ir();
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ir]"); if (!b) return;
   const n = +b.dataset.ir;
   if (n < 0) { $("sobre").classList.remove("abierto"); mostrar("portada"); }
   else mostrar(ORDEN[n].id);
+});
+// Teclas ← → para Atrás / Siguiente (sin foco en campos)
+document.addEventListener("keydown", e => {
+  if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (enTransicion) return;
+  const t = e.target;
+  if (t && t.closest && (t.closest("summary, details") || (t.closest("button") && !t.closest("button").hasAttribute("data-ir")))) return;
+  const a = document.activeElement;
+  if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  const sec = document.querySelector("body>section.activa");
+  const b = sec && sec.querySelector(e.key === "ArrowLeft" ? ".barra [data-ir]" : ".sig [data-ir]");
+  if (b && +b.dataset.ir >= 0) b.click();
 });
 mostrar("portada");
 
@@ -188,7 +241,11 @@ const tick = () => {
   $("s").textContent = Math.floor(ms / 1e3 % 60);
 };
 tick();
-const reloj = setInterval(tick, 1000);
+let reloj = setInterval(tick, 1000);
+document.addEventListener("visibilitychange", () => {
+  clearInterval(reloj);
+  if (!document.hidden) { tick(); reloj = setInterval(tick, 1000); }
+});
 
 const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
 const mesesEntre = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
@@ -217,19 +274,25 @@ $("otra").addEventListener("click", () => {
   for (let n = 0; n < 120; n++) {
     const f = new Date(INICIO.anio, INICIO.mes - 1 + n, INICIO.dia);
     const info = MESES[n] || { titulo: nombreMeses(n), texto: "Otro mes a tu lado. Y van a venir muchos más." };
-    if (f > hoy) { items.push(`<li class="prox"><time>${fmt(f)} · se viene</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`); break; }
-    items.push(`<li><time>${fmt(f)}</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`);
+    const prox = f > hoy;
+    const iso = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
+    items.push(`<li class="hito${prox ? " prox" : ""}"><figure class="polaroid"><div class="foto"><img src="img/mes-${n + 1}.jpg" alt="" loading="lazy"></div><figcaption><time class="fecha" datetime="${iso}">${fmt(f)}</time><span class="mes">${esc(info.titulo)}</span><span class="txt">${esc(info.texto)}</span></figcaption></figure></li>`);
+    if (f > hoy) break;
   }
   $("linea").innerHTML = items.join("");
+  $("linea").querySelectorAll("img").forEach(im => im.addEventListener("error", () => {
+    const fig = im.closest("figure"); if (fig) fig.classList.add("sin-foto");
+    im.remove();
+  }));
 }
 
 // Razones
 $("tarjetas").innerHTML = RAZONES.map((r, i) => `
-  <button class="tarjeta" aria-label="Razón ${i + 1}"><span class="giro">
+  <button class="tarjeta" aria-pressed="false"><span class="giro">
     <span class="cara frente"><span><b>${i + 1}</b><small>toca para ver</small></span></span>
     <span class="cara atras">${esc(r)}</span>
   </span></button>`).join("");
-$("tarjetas").addEventListener("click", e => { const t = e.target.closest(".tarjeta"); if (t) t.classList.toggle("vuelta"); });
+$("tarjetas").addEventListener("click", e => { const t = e.target.closest(".tarjeta"); if (t) t.setAttribute("aria-pressed", String(t.classList.toggle("vuelta"))); });
 
 // Ábrelo cuando
 $("sobres").innerHTML = SOBRES.map(s => `
@@ -240,7 +303,7 @@ let usados = leer("antonia-vales");
 const pintarVales = () => {
   $("lista-vales").innerHTML = VALES.map((v, i) => {
     const u = usados.includes(i);
-    return `<div class="vale${u ? " usado" : ""}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p><button data-i="${i}">${u ? "Canjeado" : "Canjear"}</button></div>`;
+    return `<div class="vale${u ? " usado" : ""}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p><button data-i="${i}" aria-pressed="${u}">${u ? "Canjeado" : "Canjear"}</button></div>`;
   }).join("");
 };
 pintarVales();
@@ -250,11 +313,14 @@ $("lista-vales").addEventListener("click", e => {
   if (usados.includes(i)) usados = usados.filter(x => x !== i);
   else { usados.push(i); llover(); }
   guardar("antonia-vales", usados); pintarVales();
+  const nb = $("lista-vales").querySelector(`button[data-i="${i}"]`); if (nb) nb.focus();
 });
 
 // Planes
 let hechos = leer("antonia-planes");
-const avance = () => { $("avance").textContent = `${hechos.length} de ${PLANES.length} cumplidos`; };
+$("avance").setAttribute("aria-live", "polite");
+$("avance").setAttribute("role", "status");
+const avance = () => { $("avance").textContent = `${hechos.length} de ${PLANES.length} cumplidos`; $("avance").style.setProperty("--p", (hechos.length / PLANES.length * 100) + "%"); };
 $("lista-planes").innerHTML = PLANES.map((p, i) => `
   <li><label><input type="checkbox" data-i="${i}"${hechos.includes(i) ? " checked" : ""}><span>${esc(p)}</span></label></li>`).join("");
 avance();
@@ -262,14 +328,70 @@ $("lista-planes").addEventListener("change", e => {
   const i = +e.target.dataset.i;
   hechos = e.target.checked ? [...hechos, i] : hechos.filter(x => x !== i);
   guardar("antonia-planes", hechos); avance();
+  const li = e.target.closest("li");
+  if (li && e.target.checked && !sinMovimiento) {
+    li.classList.remove("destello"); void li.offsetWidth; li.classList.add("destello");
+    setTimeout(() => li.classList.remove("destello"), 800);
+  }
+});
+
+// Reproductor de Spotify (carga diferida)
+{
+  const rep = $("reproductor");
+  if (rep) {
+    const poner = () => {
+      if (rep.querySelector("iframe")) return;
+      const f = document.createElement("iframe");
+      f.src = "https://open.spotify.com/embed/album/5AEDGbliTTfjOB8TSm1sxt";
+      f.width = "100%"; f.height = "352"; f.setAttribute("frameborder", "0");
+      f.allow = "encrypted-media; fullscreen; picture-in-picture";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      f.loading = "lazy"; f.title = "Speak Now (Taylor's Version) en Spotify";
+      rep.appendChild(f);
+    };
+    if ("IntersectionObserver" in window) {
+      const o = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { o.disconnect(); poner(); } });
+      o.observe(rep);
+    } else poner();
+  }
+}
+
+// Chips de canción
+[["frase", "Enchanted"], ["historia", "Mine"], ["razones", "Sparks Fly"], ["carta", "Long Live"]].forEach(([id, t]) => {
+  const h = document.querySelector("#" + id + (id === "frase" ? " .banda" : " h2")); if (!h) return;
+  h.insertAdjacentHTML("afterend", `<span class="cancion">♪ ${esc(t)}</span>`);
 });
 
 // Carta
 $("texto-carta").innerHTML = CARTA.map(p => `<p>${esc(p)}</p>`).join("");
+{
+  const ps = $("texto-carta").querySelectorAll("p");
+  if (sinMovimiento || !("IntersectionObserver" in window)) ps.forEach(p => p.classList.add("visible"));
+  else {
+    $("texto-carta").classList.add("revela");
+    const o = new IntersectionObserver(es => {
+      let k = 0;
+      es.forEach(x => {
+        if (!x.isIntersecting) return;
+        x.target.style.transitionDelay = k++ * 0.25 + "s";
+        x.target.classList.add("visible");
+        o.unobserve(x.target);
+      });
+    }, { threshold: 0.2 });
+    ps.forEach(p => o.observe(p));
+  }
+}
+let timerCarta;
+function respaldoCarta() {
+  clearTimeout(timerCarta);
+  timerCarta = setTimeout(() => {
+    $("texto-carta").querySelectorAll("p:not(.visible)").forEach(p => p.classList.add("visible"));
+  }, 2500);
+}
 
 // Pregunta final
 document.querySelectorAll(".opciones .btn").forEach(b => b.addEventListener("click", () => {
   $("respuesta").textContent = b.dataset.r;
-  llover();
+  celebrar();
 }));
 }
