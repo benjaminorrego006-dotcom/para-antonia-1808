@@ -1,0 +1,275 @@
+
+{
+/* ===========================================================
+   EDITA AQUÍ: todo lo personal de la página está en esta parte
+   =========================================================== */
+
+const INICIO = { anio: 2026, mes: 8, dia: 18 };
+
+const FRASES = [
+  "Eres mi casualidad favorita.",
+  "Contigo hasta los días grises tienen color.",
+  "Si tuviera que elegir de nuevo, te elegiría a ti, mil veces.",
+  "Tu sonrisa es mi lugar favorito del mundo.",
+  "No sé qué hice para merecerte, pero no pienso soltarte.",
+  "Eres la persona con la que quiero compartir todo, hasta el último pan.",
+  "Me gustas más que ayer y menos que mañana.",
+  "Cuando me abrazas, el mundo se queda en silencio.",
+  "Eres mi pensamiento favorito antes de dormir.",
+  "Tienes la manía de hacerme feliz sin darte cuenta.",
+  "A tu lado, todo se siente como estar en casa.",
+  "Eres lo más bonito que me ha pasado este año.",
+  "Si me preguntan por mi persona favorita, tengo la respuesta lista: tú.",
+  "Te quiero en mis días buenos, y todavía más en los malos.",
+  "Contigo aprendí que la felicidad tiene nombre: Antonia."
+];
+
+const MESES = [
+  { titulo: "El día que empezamos", texto: "El día en que mi vida cambió de color. Desde ahí, todos los caminos llevan a ti." },
+  { titulo: "Nuestro primer mes", texto: "Un mes de risas, mensajes hasta tarde y la certeza de que esto era especial." },
+  { titulo: "Dos meses", texto: "Ya no eras solo alguien que me gustaba. Eras mi persona favorita." },
+  { titulo: "Tres meses", texto: "Tres meses aprendiendo de ti, de tus gestos y de tu forma de querer." },
+  { titulo: "Cuatro meses", texto: "Cuatro meses y todavía me pongo nervioso cuando te veo llegar." },
+  { titulo: "Cinco meses", texto: "Cinco meses y ninguna duda: quiero todos los meses que vienen contigo." },
+  { titulo: "Seis meses", texto: "Medio año juntos. La mejor mitad de cualquier año." },
+  { titulo: "Siete meses", texto: "Cada mes te quiero un poquito más, y ya no sé dónde guardar tanto." },
+  { titulo: "Ocho meses", texto: "Ocho meses, y sigues siendo mi lugar seguro." },
+  { titulo: "Nueve meses", texto: "Nueve meses de nosotros. Gracias por quedarte." },
+  { titulo: "Diez meses", texto: "Diez meses, y ya no imagino mis días sin ti." },
+  { titulo: "Once meses", texto: "A un paso de nuestro primer año. Qué rápido pasa el tiempo cuando eres feliz." },
+  { titulo: "Nuestro primer año", texto: "Un año entero a tu lado. Por muchos, muchos más." }
+];
+
+const RAZONES = [
+  "Por cómo te ríes, aunque el chiste sea malo.",
+  "Porque contigo puedo ser yo mismo, sin miedo.",
+  "Por cómo me cuidas sin que te lo pida.",
+  "Porque haces que los días normales sean especiales.",
+  "Por tus ojos cuando me miras.",
+  "Porque me escuchas incluso cuando hablo puras tonteras.",
+  "Por lo fuerte que eres, aunque a veces no lo veas.",
+  "Porque tus abrazos arreglan cualquier día malo.",
+  "Por tu forma de ver la vida.",
+  "Porque me haces querer ser mejor persona.",
+  "Por las conversaciones que no quiero que se terminen.",
+  "Porque eres tú. Y con eso basta."
+];
+
+const SOBRES = [
+  { cuando: "estés triste", texto: "Mi amor, está bien no estar bien. Respira, toma agüita y recuerda que no estás sola: yo estoy contigo, aunque sea a la distancia. Escríbeme, que quiero acompañarte. Esto también va a pasar, y yo voy a estar ahí cuando pase." },
+  { cuando: "me extrañes", texto: "Yo también te estoy extrañando, te lo aseguro. Cierra los ojos y piensa en nuestro último abrazo; pronto viene el siguiente. Mientras tanto, mándame un mensaje, que nada me alegra más el día que saber de ti." },
+  { cuando: "no puedas dormir", texto: "Deja el celular un ratito, ponte cómoda y piensa en algo bonito, como nosotros riéndonos de cualquier tontera. Mañana va a ser un buen día. Que sueñes conmigo. Buenas noches, preciosa." },
+  { cuando: "estés estresada", texto: "Eres capaz de mucho más de lo que crees. Haz una cosa a la vez, sin apuro. Y cuando termines, te debo un abrazo largo y algo rico para comer. Estoy orgulloso de ti, siempre." },
+  { cuando: "necesites reírte", texto: "Recuerda que tu novio es tan tierno como torpe, y que te quiere tanto que hizo una página web entera solo para ti. Si eso no te saca una sonrisa, el próximo vale de amor va por mi cuenta." },
+  { cuando: "dudes de lo que siento", texto: "Te quiero. No por un rato, no a medias. Te quiero en serio, con todo lo que soy. Si alguna vez lo olvidas, vuelve a esta página: aquí siempre va a estar escrito." }
+];
+
+const VALES = [
+  { titulo: "Un abrazo eterno", texto: "Válido por un abrazo de esos que no se terminan." },
+  { titulo: "Tú eliges la película", texto: "Sin reclamos, aunque sea la tercera vez que la vemos." },
+  { titulo: "Una cita sorpresa", texto: "Yo planifico todo, tú solo te arreglas." },
+  { titulo: "Antojo cumplido", texto: "Te llevo lo que se te antoje: completo, helado, sushi o lo que digas." },
+  { titulo: "Masaje de espalda", texto: "Diez minutos de masaje, sin apuro." },
+  { titulo: "Perdón automático", texto: "Ganas la discusión, aunque no tengas la razón." },
+  { titulo: "Un día entero juntos", texto: "Un día completo solo para nosotros dos." },
+  { titulo: "Paseo al atardecer", texto: "Salimos a caminar y a ver el atardecer, de la mano." }
+];
+
+const PLANES = [
+  "Ver el atardecer desde el Cerro San Cristóbal",
+  "Hacer un picnic en un parque",
+  "Cocinar juntos algo rico (y que nos quede bien)",
+  "Tomarnos una foto en una cabina de fotos",
+  "Ir a la playa un día completo",
+  "Celebrar nuestro primer año juntos",
+  "Maratón de películas con frazada y cabritas",
+  "Ir a un concierto juntos",
+  "Hacer un viaje los dos solos",
+  "Ver las estrellas lejos de la ciudad",
+  "Ir a comer a un lugar nuevo cada mes",
+  "Bailar juntos, aunque no sepamos"
+];
+
+const CARTA = [
+  "Mi amor:",
+  "Quise hacerte algo distinto, algo que pudieras abrir cuando quisieras y que te recordara lo importante que eres para mí.",
+  "Desde el 18 de agosto mi vida cambió para mejor. Llegaste sin avisar y, de a poco, te convertiste en la persona en la que pienso al despertar y antes de dormir. Gracias por cada risa, cada conversación, cada abrazo y por tener tanta paciencia conmigo.",
+  "Me encanta quién soy cuando estoy contigo. Me haces sentir tranquilo, querido y con ganas de construir cosas bonitas. No sé qué nos espera, pero sí sé que quiero vivirlo a tu lado.",
+  "Esta página es solo un pedacito de todo lo que siento por ti. Lo demás te lo voy a ir demostrando día a día.",
+  "Gracias por elegirme. Yo te elijo a ti, hoy y todos los días."
+];
+
+/* ===========================================================
+   De aquí para abajo no hace falta tocar nada
+   =========================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PATH = "M12 21C6 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.5.9 4.5 2.3C13 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-4 7.5-10 12.5z";
+const heart = (w, c = "currentColor") => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH}" style="fill:${c}"/></svg>`;
+// Destellos del tema: estrella, brillo de 4 puntas y mariposa
+const FORMAS = [
+  "M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z",
+  "M12 1c.8 6.2 4.8 10.2 11 11-6.2.8-10.2 4.8-11 11-.8-6.2-4.8-10.2-11-11 6.2-.8 10.2-4.8 11-11z",
+  "M12 8c-1-4-4-6-8-5 0 4 1 7 5 8-3 1-5 4-4 8 4 0 6-2 7-5 1 3 3 5 7 5 1-4-1-7-4-8 4-1 5-4 5-8-4-1-7 1-8 5z"
+];
+const COLORES = ["var(--lav)", "var(--gold)"];
+const brillo = (i, w) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true"><path d="${FORMAS[i % 3]}" style="fill:${COLORES[i % 2]}"/></svg>`;
+const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Pausa animaciones infinitas con la pestaña oculta
+document.addEventListener("visibilitychange", () => {
+  const estado = document.hidden ? "paused" : "running";
+  document.querySelectorAll(".flota, .lluvia").forEach(el => { el.style.animationPlayState = estado; });
+});
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const llover = () => {
+  if (sinMovimiento) return;
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement("div");
+    el.className = "lluvia";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDelay = Math.random() * 1.2 + "s";
+    el.innerHTML = brillo(i, 14 + Math.random() * 18);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4600);
+  }
+};
+
+// Portada
+$("flotantes").innerHTML = sinMovimiento ? "" : Array.from({ length: 10 }, (_, i) =>
+  `<svg class="flota" style="left:${(i * 10 + 3) % 100}%;width:${14 + (i % 4) * 8}px;animation-delay:${-i * 0.8}s;animation-duration:${8 + (i % 5)}s" viewBox="0 0 24 24"><path d="${FORMAS[i % 3]}" style="fill:${COLORES[i % 2]}"/></svg>`).join("");
+$("abrir").addEventListener("click", () => {
+  $("sobre").classList.add("abierto");
+  llover();
+  setTimeout(() => mostrar("contador"), 1100);
+});
+
+// Recorrido en orden: solo avanzar con "Siguiente" o volver con "Atrás"
+const ORDEN = [
+  { id: "contador", titulo: "Nuestro tiempo" },
+  { id: "frase", titulo: "Frase del día" },
+  { id: "historia", titulo: "Nuestra historia" },
+  { id: "razones", titulo: "Por qué te quiero" },
+  { id: "cuando", titulo: "Ábrelo cuando…" },
+  { id: "vales", titulo: "Vales de amor" },
+  { id: "planes", titulo: "Nuestros planes" },
+  { id: "carta", titulo: "Mi carta" },
+  { id: "final", titulo: "Una pregunta" }
+];
+ORDEN.forEach((s, i) => {
+  const sec = $(s.id);
+  const puntos = ORDEN.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("");
+  sec.insertAdjacentHTML("afterbegin", `<div class="barra"><button data-ir="${i - 1}">&larr; Atrás</button><span class="paso">${i + 1} de ${ORDEN.length}<span class="puntos">${puntos}</span></span></div>`);
+  const prox = ORDEN[i + 1];
+  sec.insertAdjacentHTML("beforeend", prox
+    ? `<div class="sig"><button data-ir="${i + 1}">Siguiente: ${esc(prox.titulo)} &rarr;</button></div>`
+    : `<div class="sig" style="justify-content:center"><button data-ir="-1">Volver a empezar</button></div>`);
+});
+const mostrar = id => {
+  document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
+  window.scrollTo(0, 0);
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]"); if (!b) return;
+  const n = +b.dataset.ir;
+  if (n < 0) { $("sobre").classList.remove("abierto"); mostrar("portada"); }
+  else mostrar(ORDEN[n].id);
+});
+mostrar("portada");
+
+// Contador
+const inicio = new Date(INICIO.anio, INICIO.mes - 1, INICIO.dia);
+const tick = () => {
+  const ms = Math.max(0, Date.now() - inicio.getTime());
+  $("d").textContent = Math.floor(ms / 864e5).toLocaleString("es-CL");
+  $("h").textContent = Math.floor(ms / 36e5 % 24);
+  $("m").textContent = Math.floor(ms / 6e4 % 60);
+  $("s").textContent = Math.floor(ms / 1e3 % 60);
+};
+tick();
+const reloj = setInterval(tick, 1000);
+
+const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+const mesesEntre = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+const nombreMeses = n => n % 12 === 0 ? `${n / 12} ${n === 12 ? "año" : "años"}` : `${n} ${n === 1 ? "mes" : "meses"}`;
+{
+  let prox = new Date(hoy.getFullYear(), hoy.getMonth(), INICIO.dia);
+  if (prox < hoy) prox = new Date(hoy.getFullYear(), hoy.getMonth() + 1, INICIO.dia);
+  const falta = Math.round((prox - hoy) / 864e5);
+  const n = mesesEntre(inicio, prox);
+  $("mes").textContent = falta === 0 ? `Hoy cumplimos ${nombreMeses(n)} juntos. Feliz mesiversario, mi amor.` : `Faltan ${falta} ${falta === 1 ? "día" : "días"} para cumplir ${nombreMeses(n)} juntos.`;
+}
+
+// Frase del día
+const diaDelAnio = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
+let fi = diaDelAnio % FRASES.length;
+$("frase-texto").textContent = FRASES[fi];
+$("otra").addEventListener("click", () => {
+  let n; do { n = Math.floor(Math.random() * FRASES.length); } while (n === fi && FRASES.length > 1);
+  fi = n; $("frase-texto").textContent = FRASES[fi];
+});
+
+// Línea de tiempo mes a mes
+{
+  const fmt = d => d.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  const items = [];
+  for (let n = 0; n < 120; n++) {
+    const f = new Date(INICIO.anio, INICIO.mes - 1 + n, INICIO.dia);
+    const info = MESES[n] || { titulo: nombreMeses(n), texto: "Otro mes a tu lado. Y van a venir muchos más." };
+    if (f > hoy) { items.push(`<li class="prox"><time>${fmt(f)} · se viene</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`); break; }
+    items.push(`<li><time>${fmt(f)}</time><h3>${esc(info.titulo)}</h3><p>${esc(info.texto)}</p></li>`);
+  }
+  $("linea").innerHTML = items.join("");
+}
+
+// Razones
+$("tarjetas").innerHTML = RAZONES.map((r, i) => `
+  <button class="tarjeta" aria-label="Razón ${i + 1}"><span class="giro">
+    <span class="cara frente"><span><b>${i + 1}</b><small>toca para ver</small></span></span>
+    <span class="cara atras">${esc(r)}</span>
+  </span></button>`).join("");
+$("tarjetas").addEventListener("click", e => { const t = e.target.closest(".tarjeta"); if (t) t.classList.toggle("vuelta"); });
+
+// Ábrelo cuando
+$("sobres").innerHTML = SOBRES.map(s => `
+  <details><summary>${heart(22, "var(--accent)")}Ábrelo cuando ${esc(s.cuando)}</summary><p>${esc(s.texto)}</p></details>`).join("");
+
+// Vales
+let usados = leer("antonia-vales");
+const pintarVales = () => {
+  $("lista-vales").innerHTML = VALES.map((v, i) => {
+    const u = usados.includes(i);
+    return `<div class="vale${u ? " usado" : ""}"><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p><button data-i="${i}">${u ? "Canjeado" : "Canjear"}</button></div>`;
+  }).join("");
+};
+pintarVales();
+$("lista-vales").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = +b.dataset.i;
+  if (usados.includes(i)) usados = usados.filter(x => x !== i);
+  else { usados.push(i); llover(); }
+  guardar("antonia-vales", usados); pintarVales();
+});
+
+// Planes
+let hechos = leer("antonia-planes");
+const avance = () => { $("avance").textContent = `${hechos.length} de ${PLANES.length} cumplidos`; };
+$("lista-planes").innerHTML = PLANES.map((p, i) => `
+  <li><label><input type="checkbox" data-i="${i}"${hechos.includes(i) ? " checked" : ""}><span>${esc(p)}</span></label></li>`).join("");
+avance();
+$("lista-planes").addEventListener("change", e => {
+  const i = +e.target.dataset.i;
+  hechos = e.target.checked ? [...hechos, i] : hechos.filter(x => x !== i);
+  guardar("antonia-planes", hechos); avance();
+});
+
+// Carta
+$("texto-carta").innerHTML = CARTA.map(p => `<p>${esc(p)}</p>`).join("");
+
+// Pregunta final
+document.querySelectorAll(".opciones .btn").forEach(b => b.addEventListener("click", () => {
+  $("respuesta").textContent = b.dataset.r;
+  llover();
+}));
+}
