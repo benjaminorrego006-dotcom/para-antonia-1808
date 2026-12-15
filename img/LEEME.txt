@@ -1,0 +1,4 @@
+Carpeta de fotos de la carta.
+Pon aqui las fotos con los nombres mes-1.jpg, mes-2.jpg, mes-3.jpg...
+El JS las busca en img/mes-N.jpg, donde N es el numero de mes contando desde 1.
+Si falta una foto, ese mes simplemente se muestra sin imagen.
