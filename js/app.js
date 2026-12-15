@@ -6,6 +6,10 @@
 
 const INICIO = { anio: 2026, mes: 8, dia: 18 };
 
+// Fotos de la historia: para agregar una, pon el número de mes aquí (ej. [1, 2])
+// y guarda el archivo como img/mes-N.jpg (ej. img/mes-1.jpg).
+const FOTOS = [];
+
 const FRASES = [
   "Eres mi casualidad favorita.",
   "Contigo hasta los días grises tienen color.",
@@ -183,7 +187,11 @@ const ORDEN = [
 ORDEN.forEach((s, i) => {
   const sec = $(s.id);
   const puntos = ORDEN.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("");
-  sec.insertAdjacentHTML("afterbegin", `<div class="barra"><button data-ir="${i - 1}">&larr; Atrás</button><span class="paso">${i + 1} de ${ORDEN.length}<span class="puntos">${puntos}</span></span></div>`);
+  const h2 = sec.querySelector("h2");
+  const tit = h2 ? h2.textContent.replace(/\s+/g, " ").trim() : "";
+  const nn = n => String(n).padStart(2, "0");
+  const txtPista = `Pista ${nn(i + 1)} de ${nn(ORDEN.length)}` + (tit ? `<span class="pista-sep"> · </span><span class="pista-tit">${esc(tit)}</span>` : "");
+  sec.insertAdjacentHTML("afterbegin", `<div class="barra"><button data-ir="${i - 1}">&larr; Atrás</button><span class="paso">${txtPista}<span class="puntos" aria-hidden="true">${puntos}</span></span></div>`);
   const prox = ORDEN[i + 1];
   sec.insertAdjacentHTML("beforeend", prox
     ? `<div class="sig"><button data-ir="${i + 1}">Siguiente: ${esc(prox.titulo)} &rarr;</button></div>`
@@ -193,6 +201,7 @@ let enTransicion = false;
 const cambiar = id => {
   document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
   if (id === "carta") respaldoCarta();
+  if (id === "final") resetFinal();
   window.scrollTo(0, 0);
   const h = document.querySelector("#" + id + " h2");
   if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -276,7 +285,7 @@ $("otra").addEventListener("click", () => {
     const info = MESES[n] || { titulo: nombreMeses(n), texto: "Otro mes a tu lado. Y van a venir muchos más." };
     const prox = f > hoy;
     const iso = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
-    items.push(`<li class="hito${prox ? " prox" : ""}"><figure class="polaroid"><div class="foto"><img src="img/mes-${n + 1}.jpg" alt="" loading="lazy"></div><figcaption><time class="fecha" datetime="${iso}">${fmt(f)}</time><span class="mes">${esc(info.titulo)}</span><span class="txt">${esc(info.texto)}</span></figcaption></figure></li>`);
+    items.push(`<li class="hito${prox ? " prox" : ""}"><figure class="polaroid${FOTOS.includes(n + 1) ? "" : " sin-foto"}"><div class="foto">${FOTOS.includes(n + 1) ? `<img src="img/mes-${n + 1}.jpg" alt="" loading="lazy">` : ""}</div><figcaption><time class="fecha" datetime="${iso}">${fmt(f)}</time><span class="mes">${esc(info.titulo)}</span><span class="txt">${esc(info.texto)}</span></figcaption></figure></li>`);
     if (f > hoy) break;
   }
   $("linea").innerHTML = items.join("");
@@ -390,8 +399,153 @@ function respaldoCarta() {
 }
 
 // Pregunta final
-document.querySelectorAll(".opciones .btn").forEach(b => b.addEventListener("click", () => {
-  $("respuesta").textContent = b.dataset.r;
-  celebrar();
-}));
+const btnSi = $("si"), btnNo = $("no");
+const TEXTOS_NO = ["No", "¿Segura?", "Piénsalo bien", "Error 404: no encontrado", "Ni lo intentes", "Ya po, aprieta el Sí"];
+let intentosNo = 0, bloqueoNo = false, timerBloqueo, siPulsado = false;
+const MARGEN = 20;
+const finalActiva = () => $("final").classList.contains("activa");
+const chocan = (a, b, h) => a.left < b.right + h && a.right > b.left - h && a.top < b.bottom + h && a.bottom > b.top - h;
+
+function resetFinal() {
+  if (!btnSi || !btnNo) return;
+  clearTimeout(timerBloqueo);
+  bloqueoNo = false; intentosNo = 0; siPulsado = false; destNo = null; escPrevNo = 1;
+  btnNo.classList.remove("huye", "oculto");
+  btnNo.style.left = ""; btnNo.style.top = "";
+  btnNo.removeAttribute("aria-hidden"); btnNo.removeAttribute("tabindex");
+  btnNo.style.setProperty("--esc", 1); btnSi.style.setProperty("--esc", 1);
+  btnNo.textContent = TEXTOS_NO[0];
+  $("respuesta").textContent = "";
+}
+
+// Rects FINALES (sin depender de transiciones en curso): el centro no cambia con scale (transform-origin:center)
+const rectFinal = (el, esc) => {
+  const r = el.getBoundingClientRect(), w = el.offsetWidth * esc, h = el.offsetHeight * esc;
+  const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+  return { left: cx - w / 2, top: cy - h / 2, right: cx + w / 2, bottom: cy + h / 2 };
+};
+const escDe = el => parseFloat(el.style.getPropertyValue("--esc")) || 1;
+const zonasProhibidas = () => {
+  const p = [rectFinal(btnSi, escDe(btnSi))];
+  ["#final h2", "#respuesta", "#final .barra"].forEach(s => { const el = document.querySelector(s); if (el) p.push(el.getBoundingClientRect()); });
+  return p;
+};
+let destNo = null, escPrevNo = 1; // rect final de #no (tras la transición)
+
+// Coloca #no en una posición libre (left/top en px, dentro de la ventana) usando su escala objetivo
+function posicionarNo() {
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const esc = escDe(btnNo);
+  const w = btnNo.offsetWidth * esc, h = btnNo.offsetHeight * esc;
+  const cur = destNo || rectFinal(btnNo, esc);
+  const prohibidos = zonasProhibidas();
+  // la escala previa (mayor) también debe caber en margen mientras dura la transición
+  const ex = Math.max(0, btnNo.offsetWidth * escPrevNo - w) / 2, ey = Math.max(0, btnNo.offsetHeight * escPrevNo - h) / 2;
+  const minX = MARGEN + ex, maxX = vw - MARGEN - w - ex, minY = MARGEN + ey, maxY = vh - MARGEN - h - ey;
+  const libre = (x, y) => {
+    const c = { left: x, top: y, right: x + w, bottom: y + h };
+    return !prohibidos.some(p => chocan(c, p, 12));
+  };
+  let mejor = null;
+  if (maxX >= minX && maxY >= minY) {
+    for (let i = 0; i < 60; i++) {
+      const x = minX + Math.random() * (maxX - minX), y = minY + Math.random() * (maxY - minY);
+      if (libre(x, y)) { mejor = [x, y]; break; }
+    }
+    if (!mejor) {
+      // barrido en rejilla: el candidato libre más lejano de la posición actual
+      let dmax = -1;
+      for (let x = minX; x <= maxX + 0.5; x += 20) for (let y = minY; y <= maxY + 0.5; y += 20) {
+        if (!libre(x, y)) continue;
+        const d = Math.hypot(x - cur.left, y - cur.top);
+        if (d > dmax) { dmax = d; mejor = [x, y]; }
+      }
+    }
+    if (!mejor) {
+      let dmax = -1;
+      [[minX, minY], [maxX, minY], [minX, maxY], [maxX, maxY]].forEach(([x, y]) => {
+        if (!libre(x, y)) return;
+        const d = Math.hypot(x - cur.left, y - cur.top);
+        if (d > dmax) { dmax = d; mejor = [x, y]; }
+      });
+      if (!mejor) return; // sin hueco libre: #no se queda donde está
+    }
+  } else mejor = [Math.max(0, minX), Math.max(0, minY)];
+  // left/top son del box sin escalar; el rect escalado queda centrado en él
+  btnNo.style.left = Math.round(mejor[0] - (btnNo.offsetWidth - w) / 2) + "px";
+  btnNo.style.top = Math.round(mejor[1] - (btnNo.offsetHeight - h) / 2) + "px";
+  destNo = { left: mejor[0], top: mejor[1], right: mejor[0] + w, bottom: mejor[1] + h };
+}
+
+// Única vía de huida: cuenta, texto, escala y posición; un solo bloqueo hasta terminar la transición
+function intentar() {
+  if (siPulsado || !finalActiva() || btnNo.classList.contains("oculto")) return;
+  if (bloqueoNo) return;
+  bloqueoNo = true;
+  clearTimeout(timerBloqueo);
+  timerBloqueo = setTimeout(verificarNo, 320);
+  if (!btnNo.classList.contains("huye")) {
+    const r = btnNo.getBoundingClientRect();
+    btnNo.style.left = r.left + "px"; btnNo.style.top = r.top + "px";
+    btnNo.classList.add("huye");
+    destNo = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }
+  escPrevNo = escDe(btnNo);
+  intentosNo++;
+  btnNo.style.setProperty("--esc", Math.max(0.5, 1 - 0.1 * intentosNo));
+  btnNo.textContent = TEXTOS_NO[Math.min(intentosNo, TEXTOS_NO.length - 1)];
+  // #si crece con tope que quepa en ventana
+  const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const tope = Math.max(1, Math.min((vw - 2 * MARGEN) / btnSi.offsetWidth, (vh - 2 * MARGEN) / btnSi.offsetHeight));
+  btnSi.style.setProperty("--esc", Math.min(1 + 0.08 * intentosNo, tope));
+  posicionarNo();
+}
+
+// Fin de la transición: libera el bloqueo y, si #no solapa alguna zona prohibida, reposiciona una vez
+function verificarNo() {
+  bloqueoNo = false;
+  if (!finalActiva() || siPulsado || !destNo || !btnNo.classList.contains("huye")) return;
+  if (zonasProhibidas().some(q => chocan(destNo, q, 12))) posicionarNo();
+}
+
+if (btnSi && btnNo) {
+  btnSi.addEventListener("click", () => {
+    $("respuesta").textContent = btnSi.dataset.r;
+    siPulsado = true;
+    btnNo.classList.add("oculto");
+    btnNo.setAttribute("aria-hidden", "true"); btnNo.setAttribute("tabindex", "-1");
+    celebrar();
+  });
+  let rafMove = 0, ultimoPtr = null;
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || siPulsado) return;
+    ultimoPtr = { x: e.clientX, y: e.clientY };
+    if (rafMove) return;
+    rafMove = requestAnimationFrame(() => {
+      rafMove = 0;
+      if (siPulsado || !finalActiva() || btnNo.classList.contains("oculto")) return;
+      // cerca del rect vivo o del destino de la transición en curso
+      const cerca = r => Math.hypot(Math.max(r.left - ultimoPtr.x, 0, ultimoPtr.x - r.right), Math.max(r.top - ultimoPtr.y, 0, ultimoPtr.y - r.bottom)) < 80;
+      if (cerca(btnNo.getBoundingClientRect()) || (destNo && btnNo.classList.contains("huye") && cerca(destNo))) intentar();
+    });
+  });
+  btnNo.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") intentar(); });
+  btnNo.addEventListener("touchstart", e => { e.preventDefault(); intentar(); }, { passive: false });
+  btnNo.addEventListener("pointerdown", e => { if (e.pointerType === "touch") intentar(); });
+  btnNo.addEventListener("click", e => { e.preventDefault(); intentar(); });
+  btnNo.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); intentar(); }
+  });
+  const reajustar = () => {
+    if (!finalActiva() || !btnNo.classList.contains("huye")) return;
+    const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    const r = destNo || btnNo.getBoundingClientRect();
+    const p = zonasProhibidas();
+    const fuera = r.left < MARGEN || r.top < MARGEN || r.right > vw - MARGEN || r.bottom > vh - MARGEN;
+    if (fuera || p.some(q => chocan(r, q, 12))) posicionarNo();
+  };
+  window.addEventListener("resize", reajustar);
+  window.addEventListener("orientationchange", () => setTimeout(reajustar, 200));
+  document.querySelectorAll('[data-ir="-1"]').forEach(b => b.addEventListener("click", resetFinal));
+}
 }

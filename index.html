@@ -22,12 +22,64 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div class="fondo-album" aria-hidden="true">
+  <svg class="fa-cielo" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <linearGradient id="fa-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a26"/><stop offset=".45" stop-color="#2c1752"/><stop offset=".78" stop-color="#5d34a3"/><stop offset="1" stop-color="#8a5bd0"/></linearGradient>
+      <radialGradient id="fa-oro" cx="400" cy="680" r="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f0cb7a" stop-opacity=".55"/><stop offset=".45" stop-color="#d9a94a" stop-opacity=".18"/><stop offset="1" stop-color="#d9a94a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fa-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#efe6ff" stop-opacity=".5"/><stop offset=".4" stop-color="#c8b3f2" stop-opacity=".18"/><stop offset="1" stop-color="#c8b3f2" stop-opacity="0"/></radialGradient>
+      <path id="sp" d="M0-8C1-2 2-1 8 0 2 1 1 2 0 8-1 2-2 1-8 0-2-1-1-2 0-8Z"/>
+      <path id="lf" d="M0 0C6-9 15-9 20 0 15 9 6 9 0 0Z" fill="#2e6150"/>
+      <g id="fl"><g fill="#c8b3f2"><circle cy="-5" r="3.8"/><circle cx="4.8" cy="-1.5" r="3.8"/><circle cx="3" cy="4" r="3.8"/><circle cx="-3" cy="4" r="3.8"/><circle cx="-4.8" cy="-1.5" r="3.8"/></g><circle r="2.6" fill="#f0cb7a"/></g>
+      <g id="aw"><path d="M0 0C-6-12-18-14-20-6-21 0-12 3 0 0Z"/><path d="M0 1C-8 2-14 8-10 12-6 15-1 8 0 1Z" opacity=".85"/></g>
+      <g id="vn" fill="none">
+        <path d="M-5 0C30 70 5 140 32 220S6 380 34 470 4 620 30 700 12 780 20 800" stroke="#2e6150" stroke-width="3"/>
+        <path d="M-2 120C20 160 14 230-2 280M-2 520C18 560 12 620-2 670" stroke="#2e6150" stroke-width="2"/>
+        <use href="#lf" transform="translate(30 60) rotate(-25) scale(1.2)"/><use href="#lf" transform="translate(18 110) rotate(35)"/><use href="#lf" transform="translate(28 170) rotate(-20) scale(1.3)"/><use href="#lf" transform="translate(34 225) rotate(30)"/><use href="#lf" transform="translate(16 300) rotate(-35) scale(1.2)"/><use href="#lf" transform="translate(24 360) rotate(25)"/><use href="#lf" transform="translate(34 440) rotate(-25) scale(1.3)"/><use href="#lf" transform="translate(18 520) rotate(35)"/><use href="#lf" transform="translate(10 600) rotate(-20) scale(1.2)"/><use href="#lf" transform="translate(26 680) rotate(30) scale(1.2)"/><use href="#lf" transform="translate(22 750) rotate(-30)"/>
+        <use href="#fl" transform="translate(32 222) scale(1.2)"/><use href="#fl" transform="translate(20 300)"/><use href="#fl" transform="translate(33 468) scale(1.3)"/><use href="#fl" transform="translate(8 610)"/><use href="#fl" transform="translate(28 698) scale(1.2)"/><use href="#fl" transform="translate(6 150) scale(.9)"/>
+        <path d="M14 90h0M26 330h0M12 560h0M30 780h0" stroke="#f0cb7a" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </defs>
+    <rect width="800" height="800" fill="url(#fa-sky)"/>
+    <circle cx="400" cy="680" r="430" fill="url(#fa-oro)"/>
+    <g fill="#c8b3f2"><ellipse cx="220" cy="540" rx="260" ry="20" opacity=".1"/><ellipse cx="600" cy="470" rx="220" ry="16" opacity=".09"/><ellipse cx="380" cy="610" rx="300" ry="18" opacity=".12"/></g>
+    <circle cx="540" cy="380" r="150" fill="url(#fa-halo)"/>
+    <circle cx="540" cy="380" r="36" fill="#efe6ff" opacity=".9"/>
+    <path class="tw1" stroke="#efe6ff" stroke-width="1.6" stroke-linecap="round" d="M40 60h.01M120 150h.01M210 40h.01M300 110h.01M380 70h.01M450 30h.01M520 130h.01M610 60h.01M700 120h.01M760 40h.01M90 260h.01M180 330h.01M260 220h.01M350 300h.01M440 190h.01M560 280h.01M660 230h.01M740 300h.01M60 420h.01M150 500h.01M330 470h.01"/>
+    <path class="tw2" stroke="#f0cb7a" stroke-width="2.6" stroke-linecap="round" d="M70 110h.01M250 180h.01M410 140h.01M590 190h.01M720 210h.01M130 380h.01M330 390h.01M480 340h.01M640 330h.01"/>
+    <path class="tw3" stroke="#c8b3f2" stroke-width="1.2" stroke-linecap="round" d="M20 200h.01M160 90h.01M280 60h.01M470 90h.01M570 40h.01M680 40h.01M770 170h.01M110 470h.01M230 440h.01M400 250h.01M600 400h.01M750 380h.01M300 520h.01M500 450h.01"/>
+    <g class="tw2" fill="#f0cb7a"><use href="#sp" transform="translate(110 60)"/><use href="#sp" transform="translate(330 200) scale(1.2)"/><use href="#sp" transform="translate(690 260) scale(1.3)"/></g>
+    <g class="tw3" fill="#efe6ff"><use href="#sp" transform="translate(560 90)"/><use href="#sp" transform="translate(240 330) scale(.9)"/><use href="#sp" transform="translate(470 260) scale(.8)"/></g>
+    <path class="mota" stroke="#f0cb7a" stroke-width="3" stroke-linecap="round" opacity=".8" d="M220 700h.01M330 640h.01M470 660h.01M580 710h.01M650 620h.01M150 620h.01"/>
+    <path class="mota m2" stroke="#efe6ff" stroke-width="2" stroke-linecap="round" opacity=".8" d="M280 580h.01M420 600h.01M520 560h.01M610 660h.01M190 540h.01"/>
+    <path d="M0 780Q200 740 400 765T800 750V800H0Z" fill="#0e061c"/>
+    <g transform="translate(200 0)" fill="#190c30">
+      <rect x="60" y="700" width="280" height="100"/>
+      <rect x="165" y="650" width="70" height="150"/><path d="M165 650 200 598 235 650Z"/>
+      <rect x="118" y="665" width="32" height="135"/><path d="M114 665 134 622 154 665Z"/>
+      <rect x="250" y="665" width="32" height="135"/><path d="M246 665 266 622 286 665Z"/>
+      <rect x="70" y="690" width="22" height="110"/><path d="M66 690 81 658 96 690Z"/>
+      <rect x="308" y="690" width="22" height="110"/><path d="M304 690 319 658 334 690Z"/>
+      <path d="M200 598v-18l12 4-12 4" stroke="#190c30" stroke-width="1.5"/>
+      <path d="M92 697H308" stroke="#190c30" stroke-width="7" stroke-dasharray="9 6" fill="none"/>
+      <g fill="#f0cb7a"><rect class="ven" x="196" y="672" width="8" height="14" rx="4"/><rect class="ven v2" x="196" y="708" width="8" height="14" rx="4"/><rect class="ven v3" x="131" y="690" width="5" height="10" rx="2.5"/><rect class="ven" x="264" y="690" width="5" height="10" rx="2.5"/><rect class="ven v2" x="78.5" y="715" width="4" height="9" rx="2"/><rect class="ven v3" x="315.5" y="715" width="4" height="9" rx="2"/><rect class="ven" x="131" y="730" width="5" height="10" rx="2.5"/><rect class="ven v2" x="264" y="730" width="5" height="10" rx="2.5"/></g>
+    </g>
+    <g transform="translate(300 470) scale(1.1)" fill="#f0cb7a"><g class="vuela"><g class="ala i"><use href="#aw"/></g><g class="ala d"><use href="#aw" transform="scale(-1 1)"/></g><ellipse rx=".9" ry="6" fill="#3b1c70"/></g></g>
+    <g transform="translate(560 560) scale(.8)" fill="#c8b3f2"><g class="vuela v2"><g class="ala i"><use href="#aw"/></g><g class="ala d"><use href="#aw" transform="scale(-1 1)"/></g><ellipse rx=".9" ry="6" fill="#3b1c70"/></g></g>
+    <g transform="translate(250 300) scale(.7)" fill="#e3b8ff"><g class="vuela v3"><g class="ala i"><use href="#aw"/></g><g class="ala d"><use href="#aw" transform="scale(-1 1)"/></g><ellipse rx=".9" ry="6" fill="#3b1c70"/></g></g>
+    <g transform="translate(470 640) scale(.6)" fill="#f0cb7a"><g class="vuela v2"><g class="ala i"><use href="#aw"/></g><g class="ala d"><use href="#aw" transform="scale(-1 1)"/></g><ellipse rx=".9" ry="6" fill="#3b1c70"/></g></g>
+  </svg>
+  <svg class="fa-liana fa-izq" viewBox="0 0 80 800" preserveAspectRatio="xMinYMid slice" focusable="false"><use href="#vn"/></svg>
+  <svg class="fa-liana fa-der" viewBox="0 0 80 800" preserveAspectRatio="xMinYMid slice" focusable="false"><use href="#vn"/></svg>
+</div>
+
 <noscript><p style="font-family:sans-serif;text-align:center;padding:2rem;color:#f7f2ff">Esta carta necesita JavaScript para abrirse. Actívalo y vuelve, te estoy esperando.</p></noscript>
 
 
 <section id="portada">
   <div id="flotantes" aria-hidden="true"></div>
   <div>
+    <p class="edicion">Edición especial</p>
     <svg class="sobre" id="sobre" viewBox="0 0 340 240" role="img" aria-label="Sobre con un corazón">
       <g class="carta-sale">
         <rect x="40" y="40" width="260" height="170" rx="8" style="fill:var(--paper)"/>
@@ -48,6 +100,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C6 16 2 12.5 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.5.9 4.5 2.3C13 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4-4 7.5-10 12.5z" fill="currentColor"/></svg>
       Abrir mi carta
     </button>
+    <svg class="adorno-pie" viewBox="0 0 200 24" aria-hidden="true" focusable="false"><g fill="none" stroke="#f0cb7a" stroke-width="1.2" stroke-linecap="round"><path d="M10 12h70M120 12h70" opacity=".7"/><path d="M80 12q6-8 12 0M120 12q-6-8-12 0" opacity=".7"/></g><g fill="#f0cb7a"><path d="M100 12 94 6M100 12 106 6" stroke="#f0cb7a" stroke-width="1" fill="none"/><path d="M100 12C97 4 90 3 89 8 88 12 94 14 100 12ZM100 13C98 14 92 17 94 20 97 22 100 17 100 13ZM100 12C103 4 110 3 111 8 112 12 106 14 100 12ZM100 13C102 14 108 17 106 20 103 22 100 17 100 13Z"/></g></svg>
   </div>
 </section>
 
@@ -137,8 +190,8 @@
   <div class="wrap">
     <h2>Antonia, ¿quieres seguir siendo mi novia?</h2>
     <div class="opciones">
-      <button class="btn" data-r="Sabía que dirías que sí. Te quiero muchísimo.">Sí</button>
-      <button class="btn" data-r="Esa era la respuesta correcta. Eres lo mejor de mi vida.">Obvio que sí</button>
+      <button class="btn" id="si" data-r="Esa era la respuesta correcta. Eres lo mejor de mi vida.">Sí</button>
+      <button class="btn" id="no" type="button">No</button>
     </div>
     <p id="respuesta" aria-live="polite"></p>
   </div>
