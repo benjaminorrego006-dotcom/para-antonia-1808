@@ -1,0 +1,30 @@
+/* ===== Fondo Speak Now: castillo + patron + telon (capa visual, sin JS) ===== */
+.fondo-album{
+  background:
+    linear-gradient(90deg,#4b2a85 0,#2c1752 3%,#00000000 10%) left/100% 100% no-repeat,
+    linear-gradient(270deg,#4b2a85 0,#2c1752 3%,#00000000 10%) right/100% 100% no-repeat,
+    repeating-linear-gradient(90deg,#00000030 0 6px,#ffffff08 6px 12px) left/9vw 100% no-repeat,
+    repeating-linear-gradient(90deg,#00000030 0 6px,#ffffff08 6px 12px) right/9vw 100% no-repeat,
+    radial-gradient(120% 90% at 50% 25%,#4b2a85 0%,var(--plum) 40%,var(--deep) 75%,#0d0618 100%);
+}
+.fondo-album::before,.fondo-album::after{content:"";position:absolute;pointer-events:none}
+/* castillo: abajo, centrado, ancho completo */
+.fondo-album::before{
+  left:0;right:0;bottom:0;width:100%;aspect-ratio:1200/420;max-height:60vh;
+  background:url("../img/fondo-castillo.svg") center bottom/contain no-repeat;
+  opacity:.55;
+}
+/* patron repetido con destello lento */
+.fondo-album::after{
+  inset:0;
+  background:url("../img/fondo-patron.svg") 0 0/260px 260px repeat;
+  opacity:.6;
+  animation:fondo-destello 9s ease-in-out infinite alternate;
+}
+@media (min-width:600px){
+  .fondo-album::after{background-size:400px 400px}
+}
+@keyframes fondo-destello{from{opacity:.35}to{opacity:.75}}
+@media (prefers-reduced-motion:reduce){
+  .fondo-album::after{animation:none;opacity:.6}
+}

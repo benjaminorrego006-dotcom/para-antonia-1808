@@ -8,7 +8,15 @@ const INICIO = { anio: 2026, mes: 8, dia: 18 };
 
 // Fotos de la historia: para agregar una, pon el número de mes aquí (ej. [1, 2])
 // y guarda el archivo como img/mes-N.jpg (ej. img/mes-1.jpg).
-const FOTOS = [];
+const FOTOS = [1, 2, 3, 4, 5, 6];
+
+// Galería: fotos img/gal-01.jpg ... gal-17.jpg. Horizontales (el resto son verticales):
+const GAL_H = [3, 13, 14, 15, 16, 17];
+const GALERIA = Array.from({ length: 17 }, (_, i) => ({
+  src: `img/gal-${String(i + 1).padStart(2, "0")}.jpg`,
+  alt: `Nosotros, recuerdo ${i + 1}`,
+  h: GAL_H.includes(i + 1)
+}));
 
 const FRASES = [
   "Eres mi casualidad favorita.",
@@ -182,6 +190,7 @@ const ORDEN = [
   { id: "contador", titulo: "Nuestro tiempo" },
   { id: "frase", titulo: "Frase del día" },
   { id: "historia", titulo: "Nuestra historia" },
+  { id: "galeria", titulo: "Nuestro álbum" },
   { id: "razones", titulo: "Por qué te quiero" },
   { id: "cuando", titulo: "Ábrelo cuando…" },
   { id: "vales", titulo: "Vales de amor" },
@@ -207,6 +216,7 @@ const cambiar = id => {
   document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
   if (id === "carta") respaldoCarta();
   if (id === "final") resetFinal();
+  if (id === "galeria") construirGaleria();
   window.scrollTo(0, 0);
   const h = document.querySelector("#" + id + " h2");
   if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -231,10 +241,54 @@ document.addEventListener("click", e => {
   if (n < 0) { $("sobre").classList.remove("abierto"); mostrar("portada"); }
   else mostrar(ORDEN[n].id);
 });
+// Galería + visor (se construye la primera vez que se muestra #galeria)
+const visor = $("visor"), visorImg = $("visor-img");
+const visorAbierto = () => !!visor && visor.hasAttribute("open");
+let galeriaLista = false, visorIdx = 0, visorOrigen = null;
+const mostrarFoto = i => {
+  visorIdx = (i + GALERIA.length) % GALERIA.length;
+  visorImg.src = GALERIA[visorIdx].src;
+  visorImg.alt = GALERIA[visorIdx].alt;
+};
+const cerrarVisor = () => {
+  if (visor.close) visor.close(); else visor.removeAttribute("open");
+  if (visorOrigen && visorOrigen.focus) visorOrigen.focus({ preventScroll: true });
+  visorOrigen = null;
+};
+function construirGaleria() {
+  const lista = $("galeria-lista");
+  if (galeriaLista || !lista) return;
+  galeriaLista = true;
+  lista.innerHTML = GALERIA.map((g, i) =>
+    `<figure class="gal-item ${g.h ? "h" : "v"}" style="--rot:${i % 2 ? 3 : -3}deg"><button type="button" class="gal-btn" data-g="${i}" aria-label="Ver foto ${i + 1}"><img src="${g.src}" loading="lazy" decoding="async" alt="${esc(g.alt)}"></button></figure>`).join("");
+  if (!visor || !visorImg) return;
+  lista.addEventListener("click", e => {
+    const b = e.target.closest(".gal-btn"); if (!b) return;
+    visorOrigen = b;
+    mostrarFoto(+b.dataset.g);
+    if (visor.showModal) visor.showModal(); else visor.setAttribute("open", "");
+    const c = $("visor-cerrar"); if (c) c.focus({ preventScroll: true });
+  });
+  const cerrar = $("visor-cerrar");
+  if (cerrar) cerrar.addEventListener("click", cerrarVisor);
+  visor.addEventListener("click", e => { if (e.target === visor) cerrarVisor(); });
+  // Esc nativo cierra el dialog: devolver el foco
+  visor.addEventListener("close", () => {
+    if (visorOrigen && visorOrigen.focus) visorOrigen.focus({ preventScroll: true });
+    visorOrigen = null;
+  });
+  visor.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); mostrarFoto(visorIdx - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); mostrarFoto(visorIdx + 1); }
+    else if (e.key === "Escape" && !visor.showModal) cerrarVisor();
+  });
+}
+
 // Teclas ← → para Atrás / Siguiente (sin foco en campos)
 document.addEventListener("keydown", e => {
   if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (enTransicion) return;
+  if (visorAbierto()) return;
   const t = e.target;
   if (t && t.closest && (t.closest("summary, details") || (t.closest("button") && !t.closest("button").hasAttribute("data-ir")))) return;
   const a = document.activeElement;
