@@ -6,17 +6,27 @@
 
 const INICIO = { anio: 2026, mes: 8, dia: 18 };
 
-// Fotos de la historia: para agregar una, pon el número de mes aquí (ej. [1, 2])
-// y guarda el archivo como img/mes-N.jpg (ej. img/mes-1.jpg).
-const FOTOS = [1, 2, 3, 4, 5, 6];
-
-// Galería: fotos img/gal-01.jpg ... gal-17.jpg. Horizontales (el resto son verticales):
+// Tracklist del disco: 6 fotos mes-N + 17 gal-NN (en este orden). Edita los títulos aquí.
+const TITULOS = [
+  "Primera página", "Lado A", "Tú y yo", "Chispas", "Para siempre", "Como en un cuento",
+  "Día de suerte", "Nuestro ritmo", "Casualidad", "Luz de tarde", "Hogar", "Risas",
+  "Cómplices", "Cielo abierto", "Un abrazo", "Rincón favorito", "Siempre contigo", "Paso a paso",
+  "Dulce espera", "Sin prisa", "Lado B", "Coro de dos", "Gran final"
+];
+const DURS = ["3:13", "2:47", "3:42", "2:58", "4:05", "3:27", "3:01", "2:36", "3:50", "4:12", "2:55", "3:19",
+  "3:34", "2:44", "3:08", "3:56", "2:51", "3:23", "4:01", "2:39", "3:15", "3:47", "4:20"];
+// Fotos horizontales de gal-NN (el resto son verticales):
 const GAL_H = [3, 13, 14, 15, 16, 17];
-const GALERIA = Array.from({ length: 17 }, (_, i) => ({
-  src: `img/gal-${String(i + 1).padStart(2, "0")}.jpg`,
-  alt: `Nosotros, recuerdo ${i + 1}`,
-  h: GAL_H.includes(i + 1)
-}));
+const PISTAS = TITULOS.map((titulo, i) => {
+  const g = i - 5;
+  return {
+    src: i < 6 ? `img/mes-${i + 1}.jpg` : `img/gal-${String(g).padStart(2, "0")}.jpg`,
+    h: i >= 6 && GAL_H.includes(g),
+    titulo,
+    dur: DURS[i],
+    alt: "Nosotros, " + titulo
+  };
+});
 
 const FRASES = [
   "Eres mi casualidad favorita.",
@@ -34,22 +44,6 @@ const FRASES = [
   "Si me preguntan por mi persona favorita, tengo la respuesta lista: tú.",
   "Te quiero en mis días buenos, y todavía más en los malos.",
   "Contigo aprendí que la felicidad tiene nombre: Antonia."
-];
-
-const MESES = [
-  { titulo: "El día que empezamos", texto: "El día en que mi vida cambió de color. Desde ahí, todos los caminos llevan a ti." },
-  { titulo: "Nuestro primer mes", texto: "Un mes de risas, mensajes hasta tarde y la certeza de que esto era especial." },
-  { titulo: "Dos meses", texto: "Ya no eras solo alguien que me gustaba. Eras mi persona favorita." },
-  { titulo: "Tres meses", texto: "Tres meses aprendiendo de ti, de tus gestos y de tu forma de querer." },
-  { titulo: "Cuatro meses", texto: "Cuatro meses y todavía me pongo nervioso cuando te veo llegar." },
-  { titulo: "Cinco meses", texto: "Cinco meses y ninguna duda: quiero todos los meses que vienen contigo." },
-  { titulo: "Seis meses", texto: "Medio año juntos. La mejor mitad de cualquier año." },
-  { titulo: "Siete meses", texto: "Cada mes te quiero un poquito más, y ya no sé dónde guardar tanto." },
-  { titulo: "Ocho meses", texto: "Ocho meses, y sigues siendo mi lugar seguro." },
-  { titulo: "Nueve meses", texto: "Nueve meses de nosotros. Gracias por quedarte." },
-  { titulo: "Diez meses", texto: "Diez meses, y ya no imagino mis días sin ti." },
-  { titulo: "Once meses", texto: "A un paso de nuestro primer año. Qué rápido pasa el tiempo cuando eres feliz." },
-  { titulo: "Nuestro primer año", texto: "Un año entero a tu lado. Por muchos, muchos más." }
 ];
 
 const RAZONES = [
@@ -189,8 +183,7 @@ $("abrir").addEventListener("click", () => {
 const ORDEN = [
   { id: "contador", titulo: "Nuestro tiempo" },
   { id: "frase", titulo: "Frase del día" },
-  { id: "historia", titulo: "Nuestra historia" },
-  { id: "galeria", titulo: "Nuestro álbum" },
+  { id: "historia", titulo: "Nuestro disco" },
   { id: "razones", titulo: "Por qué te quiero" },
   { id: "cuando", titulo: "Ábrelo cuando…" },
   { id: "vales", titulo: "Vales de amor" },
@@ -216,7 +209,7 @@ const cambiar = id => {
   document.querySelectorAll("body>section").forEach(s => s.classList.toggle("activa", s.id === id));
   if (id === "carta") respaldoCarta();
   if (id === "final") resetFinal();
-  if (id === "galeria") construirGaleria();
+  if (id === "historia") construirPistas();
   window.scrollTo(0, 0);
   const h = document.querySelector("#" + id + " h2");
   if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
@@ -241,29 +234,31 @@ document.addEventListener("click", e => {
   if (n < 0) { $("sobre").classList.remove("abierto"); mostrar("portada"); }
   else mostrar(ORDEN[n].id);
 });
-// Galería + visor (se construye la primera vez que se muestra #galeria)
+// Tracklist + visor (se construye la primera vez que se muestra #historia)
 const visor = $("visor"), visorImg = $("visor-img");
 const visorAbierto = () => !!visor && visor.hasAttribute("open");
-let galeriaLista = false, visorIdx = 0, visorOrigen = null;
+let pistasListas = false, visorIdx = 0, visorOrigen = null;
 const mostrarFoto = i => {
-  visorIdx = (i + GALERIA.length) % GALERIA.length;
-  visorImg.src = GALERIA[visorIdx].src;
-  visorImg.alt = GALERIA[visorIdx].alt;
+  visorIdx = (i + PISTAS.length) % PISTAS.length;
+  visorImg.src = PISTAS[visorIdx].src;
+  visorImg.alt = PISTAS[visorIdx].titulo;
 };
 const cerrarVisor = () => {
   if (visor.close) visor.close(); else visor.removeAttribute("open");
   if (visorOrigen && visorOrigen.focus) visorOrigen.focus({ preventScroll: true });
   visorOrigen = null;
 };
-function construirGaleria() {
-  const lista = $("galeria-lista");
-  if (galeriaLista || !lista) return;
-  galeriaLista = true;
-  lista.innerHTML = GALERIA.map((g, i) =>
-    `<figure class="gal-item ${g.h ? "h" : "v"}" style="--rot:${i % 2 ? 3 : -3}deg"><button type="button" class="gal-btn" data-g="${i}" aria-label="Ver foto ${i + 1}"><img src="${g.src}" loading="lazy" decoding="async" alt="${esc(g.alt)}"></button></figure>`).join("");
+function construirPistas() {
+  const lista = $("pistas");
+  if (pistasListas || !lista) return;
+  pistasListas = true;
+  lista.innerHTML = PISTAS.map((p, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    return `<li class="pista"><button type="button" class="pista-btn" data-g="${i}" aria-label="Pista ${n}: ${esc(p.titulo)}, abrir foto"><span class="pista-n">${n}</span><span class="pista-img"><img loading="lazy" decoding="async" alt="" src="${p.src}"></span><span class="pista-tit">${esc(p.titulo)}</span><span class="pista-dur">${p.dur}</span></button></li>`;
+  }).join("");
   if (!visor || !visorImg) return;
   lista.addEventListener("click", e => {
-    const b = e.target.closest(".gal-btn"); if (!b) return;
+    const b = e.target.closest(".pista-btn"); if (!b) return;
     visorOrigen = b;
     mostrarFoto(+b.dataset.g);
     if (visor.showModal) visor.showModal(); else visor.setAttribute("open", "");
@@ -334,25 +329,6 @@ $("otra").addEventListener("click", () => {
   let n; do { n = Math.floor(Math.random() * FRASES.length); } while (n === fi && FRASES.length > 1);
   fi = n; $("frase-texto").textContent = FRASES[fi];
 });
-
-// Línea de tiempo mes a mes
-{
-  const fmt = d => d.toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
-  const items = [];
-  for (let n = 0; n < 120; n++) {
-    const f = new Date(INICIO.anio, INICIO.mes - 1 + n, INICIO.dia);
-    const info = MESES[n] || { titulo: nombreMeses(n), texto: "Otro mes a tu lado. Y van a venir muchos más." };
-    const prox = f > hoy;
-    const iso = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
-    items.push(`<li class="hito${prox ? " prox" : ""}"><figure class="polaroid${FOTOS.includes(n + 1) ? "" : " sin-foto"}"><div class="foto">${FOTOS.includes(n + 1) ? `<img src="img/mes-${n + 1}.jpg" alt="" loading="lazy">` : ""}</div><figcaption><time class="fecha" datetime="${iso}">${fmt(f)}</time><span class="mes">${esc(info.titulo)}</span><span class="txt">${esc(info.texto)}</span></figcaption></figure></li>`);
-    if (f > hoy) break;
-  }
-  $("linea").innerHTML = items.join("");
-  $("linea").querySelectorAll("img").forEach(im => im.addEventListener("error", () => {
-    const fig = im.closest("figure"); if (fig) fig.classList.add("sin-foto");
-    im.remove();
-  }));
-}
 
 // Razones
 $("tarjetas").innerHTML = RAZONES.map((r, i) => `
