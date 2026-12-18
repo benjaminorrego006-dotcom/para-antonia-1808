@@ -93,8 +93,25 @@ body>section.activa{display:block;animation:entra .5s ease}
 
 #historia{background:var(--deep);padding-bottom:calc(var(--s-6) + 44px)}
 .disco-portada{display:flex;flex-direction:column;align-items:center;text-align:center;margin:var(--s-3) 0 var(--s-4)}
-.vinilo{width:140px;height:140px;display:block;border-radius:50%;box-shadow:0 0 28px #f0cb7a66,0 8px 24px #0009;animation:gira-vinilo 14s linear infinite}
-@keyframes gira-vinilo{to{transform:rotate(360deg)}}
+.collage{position:relative;width:100%;max-width:360px;aspect-ratio:1/1.05;margin:0 auto;background:radial-gradient(90% 80% at 50% 0%,var(--plum),var(--deep));border-radius:4px;box-shadow:var(--sh-2),0 0 28px #f0cb7a33}
+.collage::before,.collage::after{content:"";position:absolute;pointer-events:none;border:1px solid var(--gold-deep)}
+.collage::before{inset:0;border-radius:4px}
+.collage::after{inset:6px;border-color:var(--gold);opacity:.75;border-radius:2px}
+.collage-foto{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:3px;min-height:44px;min-width:44px;background:var(--paper);border-radius:2px;box-shadow:0 4px 12px #0000008c;transform:rotate(var(--r));-webkit-tap-highlight-color:transparent;animation:collage-entra .7s var(--ease) backwards;animation-delay:calc(var(--i) * 90ms);transition:transform .25s var(--ease),box-shadow .25s}
+.collage-foto img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.collage-foto:focus-visible{outline:3px solid var(--gold);outline-offset:2px;z-index:5}
+.collage-foto:nth-child(1){--x:4%;--y:4%;--w:38%;--h:50%;--r:-3deg;--i:0}
+.collage-foto:nth-child(2){--x:42%;--y:3%;--w:54%;--h:31%;--r:3deg;--i:1}
+.collage-foto:nth-child(3){--x:63%;--y:31%;--w:32%;--h:36%;--r:-2deg;--i:2}
+.collage-foto:nth-child(4){--x:35%;--y:35%;--w:27%;--h:31%;--r:4deg;--i:3;z-index:2}
+.collage-foto:nth-child(5){--x:4%;--y:55%;--w:28%;--h:36%;--r:3deg;--i:4}
+.collage-foto:nth-child(6){--x:31%;--y:68%;--w:30%;--h:28%;--r:-3deg;--i:5;z-index:2}
+.collage-foto:nth-child(7){--x:60%;--y:67%;--w:36%;--h:29%;--r:2deg;--i:6}
+.collage-foto:nth-child(1)::before,.collage-foto:nth-child(7)::before{content:"";position:absolute;top:-7px;left:50%;width:44px;height:14px;margin-left:-22px;background:#f0cb7acc;transform:rotate(-5deg);box-shadow:0 1px 2px #0004;pointer-events:none}
+.collage-foto:nth-child(7)::before{background:#c8b3f2cc;transform:rotate(4deg)}
+@keyframes collage-entra{from{opacity:0;transform:translateY(14px) rotate(var(--r)) scale(.96)}}
+@media (hover:hover){.collage-foto:hover{z-index:6;transform:translateY(-4px) rotate(0deg) scale(1.06);box-shadow:0 12px 24px #000000b3}}
+@media (prefers-reduced-motion:reduce){.collage-foto{animation:none;transition:none}}
 .disco-tit{margin:var(--s-3) 0 4px;font-family:var(--f-titulo);font-size:1.75rem;font-weight:700;line-height:1.2;color:var(--gold)}
 .disco-sub{margin:0;font-size:1rem;line-height:1.5;color:var(--ink-muted)}
 .pistas{list-style:none;margin:0;padding:0;border-top:1px solid #c8b3f226}
@@ -109,7 +126,6 @@ body>section.activa{display:block;animation:entra .5s ease}
 @media (hover:hover){.pista-btn:hover{background:#c8b3f21f}}
 .pista-btn:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;background:#c8b3f21f}
 .pista-btn:active{background:#c8b3f238}
-@media (prefers-reduced-motion:reduce){.vinilo{animation:none}}
 .cancion{display:flex;width:fit-content;max-width:100%;align-items:center;justify-content:center;gap:6px;margin:var(--s-2) auto var(--s-3);padding:4px 14px;border-radius:var(--r-pill);background:var(--lav-soft);color:var(--dark);border:1.5px solid var(--gold-deep);font-family:var(--f-cuerpo);font-size:1rem;font-weight:700;line-height:1.4;letter-spacing:0;box-shadow:var(--sh-1)}
 .banda{font-family:var(--f-mano);font-weight:700;font-size:var(--t-mano);color:var(--violet);margin:var(--s-5) 0 var(--s-2)}
 

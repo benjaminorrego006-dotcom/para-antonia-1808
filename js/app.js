@@ -257,12 +257,19 @@ function construirPistas() {
     return `<li class="pista"><button type="button" class="pista-btn" data-g="${i}" aria-label="Pista ${n}: ${esc(p.titulo)}, abrir foto"><span class="pista-n">${n}</span><span class="pista-img"><img loading="lazy" decoding="async" alt="" src="${p.src}"></span><span class="pista-tit">${esc(p.titulo)}</span><span class="pista-dur">${p.dur}</span></button></li>`;
   }).join("");
   if (!visor || !visorImg) return;
-  lista.addEventListener("click", e => {
-    const b = e.target.closest(".pista-btn"); if (!b) return;
+  const abrirDesde = b => {
     visorOrigen = b;
     mostrarFoto(+b.dataset.g);
     if (visor.showModal) visor.showModal(); else visor.setAttribute("open", "");
     const c = $("visor-cerrar"); if (c) c.focus({ preventScroll: true });
+  };
+  lista.addEventListener("click", e => {
+    const b = e.target.closest(".pista-btn"); if (!b) return;
+    abrirDesde(b);
+  });
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".collage .collage-foto"); if (!b) return;
+    abrirDesde(b);
   });
   const cerrar = $("visor-cerrar");
   if (cerrar) cerrar.addEventListener("click", cerrarVisor);
