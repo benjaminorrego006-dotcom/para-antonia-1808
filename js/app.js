@@ -166,7 +166,12 @@ const celebrar = () => {
 // Portada
 $("flotantes").innerHTML = sinMovimiento ? "" : Array.from({ length: 10 }, (_, i) =>
   `<svg class="flota" style="left:${(i * 10 + 3) % 100}%;width:${14 + (i % 4) * 8}px;animation-delay:${-i * 0.8}s;animation-duration:${8 + (i % 5)}s" viewBox="0 0 24 24"><path d="${FORMAS[i % 3]}" style="fill:${COLORES[i % 2]}"/></svg>`).join("");
+let ctrlMusica = null, quierePlay = false;
+let musicaAlAbrir = () => {}; // la define el bloque de música (plan B)
+const musicaPausada = () => { try { return localStorage.getItem("antonia-musica-pausada") === "1"; } catch (e) { return false; } };
 $("abrir").addEventListener("click", () => {
+  if (!musicaPausada()) { if (ctrlMusica) { try { ctrlMusica.play(); } catch (e) {} } else quierePlay = true; }
+  musicaAlAbrir();
   $("sobre").classList.add("abierto");
   llover();
   setTimeout(() => mostrar("contador"), 1100);
@@ -344,25 +349,81 @@ $("lista-planes").addEventListener("change", e => {
   }
 });
 
-// Reproductor de Spotify (carga diferida)
+// Música de fondo (API iFrame de Spotify, contenedor oculto)
 {
-  const rep = $("reproductor");
-  if (rep) {
-    const poner = () => {
-      if (rep.querySelector("iframe")) return;
-      const f = document.createElement("iframe");
-      f.src = "https://open.spotify.com/embed/album/5AEDGbliTTfjOB8TSm1sxt";
-      f.width = "100%"; f.height = "352"; f.setAttribute("frameborder", "0");
-      f.allow = "encrypted-media; fullscreen; picture-in-picture";
-      f.referrerPolicy = "strict-origin-when-cross-origin";
-      f.loading = "lazy"; f.title = "Speak Now (Taylor's Version) en Spotify";
-      rep.appendChild(f);
-    };
-    if ("IntersectionObserver" in window) {
-      const o = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { o.disconnect(); poner(); } });
-      o.observe(rep);
-    } else poner();
-  }
+  const btn = $("musica"), ahora = $("ahora-suena");
+  let sono = false, timerB = null;
+  const textoAhora = ahora ? ahora.textContent : "";
+  const guardaPausa = v => { try { localStorage.setItem("antonia-musica-pausada", v); } catch (e) {} };
+  const estado = sonando => {
+    if (!btn) return;
+    btn.classList.toggle("sonando", sonando);
+    btn.setAttribute("aria-pressed", String(sonando));
+    btn.setAttribute("aria-label", sonando ? "Pausar música" : "Reproducir música");
+  };
+  estado(false);
+  if (ahora) ahora.setAttribute("aria-hidden", "true");
+  const cont = document.createElement("div");
+  cont.id = "reproductor-oculto";
+  const ocultoCss = "position:fixed;left:-9999px;width:300px;height:80px;opacity:0;pointer-events:none";
+  cont.style.cssText = ocultoCss;
+  const dest = document.createElement("div");
+  cont.appendChild(dest);
+  document.body.appendChild(cont);
+  const mostrarTarjeta = () => {
+    cont.classList.add("visible");
+    cont.style.left = ""; cont.style.opacity = ""; cont.style.pointerEvents = "";
+    cont.style.height = "152px";
+  };
+  const ocultarTarjeta = () => { cont.classList.remove("visible"); cont.style.cssText = ocultoCss; };
+  const toca = () => {
+    if (musicaPausada()) return;
+    if (btn) btn.classList.add("toca");
+    if (ahora) ahora.textContent = "Toca para escuchar ♪";
+  };
+  const quitaToca = () => {
+    if (btn) btn.classList.remove("toca");
+    if (ahora && ahora.textContent === "Toca para escuchar ♪") ahora.textContent = textoAhora;
+  };
+  const fallo = () => { if (btn) btn.style.display = "none"; };
+  musicaAlAbrir = () => {
+    if (musicaPausada()) return;
+    clearTimeout(timerB);
+    timerB = setTimeout(() => { if (!sono) toca(); }, 2500);
+  };
+  if (btn) btn.addEventListener("click", () => {
+    if (cont.classList.contains("visible")) { ocultarTarjeta(); return; }
+    if (btn.classList.contains("toca")) { mostrarTarjeta(); quitaToca(); return; }
+    if (!ctrlMusica) { quierePlay = !quierePlay; guardaPausa(quierePlay ? "0" : "1"); return; }
+    guardaPausa(sono ? "1" : "0");
+    try { ctrlMusica.togglePlay(); } catch (e) {}
+  });
+  window.onSpotifyIframeApiReady = IFrameAPI => {
+    try {
+      IFrameAPI.createController(dest, { uri: "spotify:album:5AEDGbliTTfjOB8TSm1sxt", width: 300, height: 80 }, c => {
+        ctrlMusica = c;
+        const f = cont.querySelector("iframe");
+        if (f) {
+          const a = f.getAttribute("allow") || "";
+          if (!/autoplay/.test(a) || !/encrypted-media/.test(a)) {
+            f.setAttribute("allow", "autoplay; encrypted-media");
+          }
+        }
+        c.addListener("playback_update", e => {
+          const d = e && e.data; if (!d) return;
+          sono = !d.isPaused;
+          estado(sono);
+          if (sono) { clearTimeout(timerB); quitaToca(); ocultarTarjeta(); }
+        });
+        if (quierePlay) { quierePlay = false; try { c.play(); } catch (e) {} }
+      });
+    } catch (e) { fallo(); }
+  };
+  const s = document.createElement("script");
+  s.src = "https://open.spotify.com/embed/iframe-api/v1";
+  s.async = true;
+  s.onerror = () => fallo();
+  document.head.appendChild(s);
 }
 
 // Chips de canción
@@ -428,6 +489,8 @@ const escDe = el => parseFloat(el.style.getPropertyValue("--esc")) || 1;
 const zonasProhibidas = () => {
   const p = [rectFinal(btnSi, escDe(btnSi))];
   ["#final h2", "#respuesta", "#final .barra"].forEach(s => { const el = document.querySelector(s); if (el) p.push(el.getBoundingClientRect()); });
+  const mus = $("musica");
+  if (mus && getComputedStyle(mus).display !== "none") p.push(mus.getBoundingClientRect());
   return p;
 };
 let destNo = null, escPrevNo = 1; // rect final de #no (tras la transición)

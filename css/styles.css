@@ -112,8 +112,6 @@ body>section.activa{display:block;animation:entra .5s ease}
 @supports (animation-timeline:view()){.hito{animation:aparece-hito linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}
 .cancion{display:flex;width:fit-content;max-width:100%;align-items:center;justify-content:center;gap:6px;margin:var(--s-2) auto var(--s-3);padding:4px 14px;border-radius:var(--r-pill);background:var(--lav-soft);color:var(--dark);border:1.5px solid var(--gold-deep);font-family:var(--f-cuerpo);font-size:1rem;font-weight:700;line-height:1.4;letter-spacing:0;box-shadow:var(--sh-1)}
 .banda{font-family:var(--f-mano);font-weight:700;font-size:var(--t-mano);color:var(--violet);margin:var(--s-5) 0 var(--s-2)}
-.reproductor{max-width:520px;margin:0 auto;padding:10px;border-radius:var(--r-l);background:var(--dark);border:3px solid var(--gold-deep);box-shadow:0 0 0 4px #f0cb7a55,var(--sh-2);overflow:hidden}
-.reproductor iframe{display:block;width:100%;height:352px;border:0;border-radius:var(--r-m)}
 .linea li.prox::before{background:var(--deep);border-color:var(--gold);box-shadow:0 0 14px #f0cb7a80}
 .polaroid .fecha{display:block;font-size:.875rem;font-weight:800;line-height:1.3;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--gold-deep) 50%,var(--dark))}
 @keyframes pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.7}}
@@ -298,7 +296,44 @@ li.destello{animation:destello-plan .8s var(--ease)}
 @keyframes vt-entra{from{opacity:0;filter:blur(6px);transform:scale(1.02)}}
 ::view-transition-old(root){animation:vt-sale .35s var(--ease) both}
 ::view-transition-new(root){animation:vt-entra .35s var(--ease) both}
+/* botón de música flotante */
+.musica{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:var(--s-2);min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f-cuerpo);cursor:pointer;-webkit-tap-highlight-color:transparent}
+body:has(#portada.activa) .musica{display:none}
+.musica .disco{position:relative;flex:none;width:52px;height:52px;border-radius:50%;box-shadow:var(--sh-2),0 0 0 2px #1a0d30;animation:disco-gira 8s linear infinite;animation-play-state:paused}
+.musica.sonando .disco{animation-play-state:running}
+.musica .nota{position:absolute;left:0;top:-4px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:var(--dark);font-size:.9rem;font-weight:800;line-height:1}
+.musica .eq{display:none;gap:3px;align-items:flex-end;height:14px;position:absolute;left:0;bottom:0;padding:3px 4px;border-radius:var(--r-pill);background:#1a0d30e6}
+.musica.sonando .eq{display:flex}
+.musica .eq i{display:block;width:3px;height:14px;border-radius:2px;background:var(--gold);transform-origin:bottom;transform:scaleY(.2)}
+.musica.sonando .eq i{animation:eq-late .9s ease-in-out infinite alternate}
+.musica.sonando .eq i:nth-child(2){animation-delay:-.3s}
+.musica.sonando .eq i:nth-child(3){animation-delay:-.6s}
+.musica:not(.sonando) .nota{opacity:.85}
+.musica::before{content:"▶";position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;color:var(--dark);font-size:.8rem;padding-left:2px;z-index:1;pointer-events:none}
+.musica.sonando::before{content:"❚❚";font-size:.6rem;letter-spacing:-1px;padding-left:0}
+.musica:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:var(--r-pill)}
+.ahora-suena{display:none;max-width:220px;padding:8px 16px;border-radius:var(--r-pill);background:#1a0d30d9;border:1.5px solid var(--gold-deep);color:var(--lav-soft);font-size:var(--t-small);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@keyframes disco-gira{to{transform:rotate(360deg)}}
+@keyframes eq-late{to{transform:scaleY(1)}}
+@keyframes toca-pulso{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.8}}
+/* plan B: el navegador bloqueó el audio; pulso suave + pastilla visible también en móvil */
+.musica.toca{animation:toca-pulso 1.8s ease-in-out infinite}
+.musica.toca .ahora-suena{display:block;max-width:min(220px,calc(100vw - 112px))}
+@media (max-width:599px){.musica.toca .ahora-suena{position:absolute;bottom:calc(100% + 8px);left:0;max-width:66px;width:max-content;white-space:nowrap;overflow:visible;text-overflow:clip;text-align:left;border-radius:var(--r-pill);padding:4px 8px;font-size:0;line-height:1.3}
+.musica.toca .ahora-suena::after{content:"Toca ♪";font-size:.8125rem}}
+@media (min-width:600px){.ahora-suena{display:block}}
+#reproductor-oculto{position:fixed;left:-9999px;bottom:0;width:300px;height:80px;opacity:0;pointer-events:none;z-index:40;border:2px solid var(--gold-deep);border-radius:var(--r-m);box-shadow:var(--sh-2);overflow:hidden;background:var(--deep)}
+#reproductor-oculto.visible{left:max(16px,env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:min(300px,calc(100vw - 32px));height:152px;opacity:1;pointer-events:auto}
+#reproductor-oculto iframe{width:100%;height:100%;border:0;display:block}
+/* tarjeta Ahora suena (#frase) */
+.ahora-tarjeta{display:flex;align-items:center;gap:var(--s-2);max-width:340px;margin:0 auto;padding:var(--s-2) var(--s-3);border:1.5px solid var(--gold-deep);border-radius:var(--r-m);background:#1a0d30f2;color:var(--lav-soft);text-align:left;box-shadow:var(--sh-1)}
+.ahora-tarjeta .disco-mini{flex:none;width:40px;height:40px}
+.ahora-tarjeta p{margin:0;font-size:var(--t-small);line-height:1.4;font-weight:700;min-width:0}
+.ahora-tarjeta a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.ahora-tarjeta a:focus-visible{outline-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){
+.musica .disco,.musica.sonando .eq i,.musica.toca{animation:none!important}
+.musica.sonando .eq i{transform:scaleY(.7)}
 .revela p{opacity:1;transform:none}
 li.destello{animation:none}
 ::view-transition-old(root),::view-transition-new(root){animation:none!important}

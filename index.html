@@ -73,6 +73,13 @@
   <svg class="fa-liana fa-der" viewBox="0 0 80 800" preserveAspectRatio="xMinYMid slice" focusable="false"><use href="#vn"/></svg>
 </div>
 
+<button id="musica" class="musica" type="button" aria-pressed="false" aria-label="Reproducir música">
+  <svg class="disco" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#1a0d30" stroke="#d9a94a" stroke-width="1.5"/><circle cx="24" cy="24" r="18" fill="none" stroke="#f0cb7a" stroke-width="1" opacity=".8"/><circle cx="24" cy="24" r="13" fill="none" stroke="#d9a94a" stroke-width="1" opacity=".7"/><circle cx="24" cy="24" r="7" fill="#c8b3f2"/><circle cx="24" cy="24" r="1.8" fill="#1a0d30"/><path d="M8 14a19 19 0 0 1 9-8" fill="none" stroke="#efe6ff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg>
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="nota" aria-hidden="true">♪</span>
+  <span id="ahora-suena" class="ahora-suena" aria-hidden="true">Speak Now · Taylor's Version</span>
+</button>
+
 <noscript><p style="font-family:sans-serif;text-align:center;padding:2rem;color:#f7f2ff">Esta carta necesita JavaScript para abrirse. Actívalo y vuelve, te estoy esperando.</p></noscript>
 
 
@@ -126,7 +133,10 @@
     <p class="frase" id="frase-texto"></p>
     <button class="btn" id="otra">Dame otra</button>
     <h3 class="banda">Nuestra banda sonora</h3>
-    <div id="reproductor" class="reproductor"></div>
+    <div class="ahora-tarjeta">
+      <svg class="disco-mini" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="#1a0d30" stroke="#d9a94a" stroke-width="1.5"/><circle cx="24" cy="24" r="16" fill="none" stroke="#f0cb7a" stroke-width="1" opacity=".8"/><circle cx="24" cy="24" r="7" fill="#c8b3f2"/><circle cx="24" cy="24" r="1.8" fill="#1a0d30"/></svg>
+      <p>Ahora suena · Speak Now (Taylor's Version)<br><a href="https://open.spotify.com/album/5AEDGbliTTfjOB8TSm1sxt" target="_blank" rel="noopener">Abrir en Spotify</a></p>
+    </div>
   </div>
 </section>
 
